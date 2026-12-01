@@ -284,7 +284,8 @@ pub enum Error {
     /// The `OUT_DIR` environment variable is not set.
     OutDirNotSet,
 
-    /// An absolute path was provided where a relative path was required.
+    /// An absolute path (or, on Windows, a path with a root or a drive prefix) was provided where a relative path was
+    /// required.
     AbsolutePathNotAllowed(PathBuf),
 
     /// No output directory was configured, and the `OUT_DIR` environment variable (which Cargo sets for build scripts)

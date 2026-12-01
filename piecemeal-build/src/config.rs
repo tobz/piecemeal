@@ -2,7 +2,7 @@ use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fs;
 use std::io::{self, BufRead as _, BufReader, Write};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use crate::comments;
 use crate::errors::Error;
@@ -159,7 +159,8 @@ impl ConfigBuilder {
     ///
     /// Returns an error if:
     /// - The `OUT_DIR` environment variable is not set ([`Error::OutDirNotSet`])
-    /// - The provided path is absolute ([`Error::AbsolutePathNotAllowed`])
+    /// - The provided path is absolute, or (on Windows) has a root or a drive prefix, so that it wouldn't stay inside
+    ///   `OUT_DIR` ([`Error::AbsolutePathNotAllowed`])
     ///
     /// # Example
     ///
@@ -194,7 +195,9 @@ impl ConfigBuilder {
     {
         let dir = dir.as_ref();
 
-        if dir.is_absolute() {
+        // Not just `is_absolute`: on Windows, `\out` (rooted, no drive) and `C:out` (a drive, but relative) aren't
+        // absolute either, but joining either onto `OUT_DIR` would replace it rather than extend it.
+        if dir.has_root() || dir.components().any(|c| matches!(c, Component::Prefix(_))) {
             return Err(Error::AbsolutePathNotAllowed(dir.to_path_buf()));
         }
 
@@ -823,6 +826,29 @@ mod tests {
     use super::*;
     use std::fs;
     use tempfile::tempdir;
+
+    #[test]
+    fn test_cargo_output_dir_rejects_paths_that_would_leave_out_dir() {
+        // Rejected before `OUT_DIR` is read, so this doesn't depend on the environment.
+        let mut paths = vec!["/absolute/path"];
+        if cfg!(windows) {
+            // Rooted without a drive, a drive without a root, and fully absolute: joining any of them onto `OUT_DIR`
+            // replaces it.
+            paths.extend([
+                r"\rooted",
+                r"C:relative",
+                r"C:\absolute",
+                r"\\server\share\dir",
+            ]);
+        }
+        for path in paths {
+            let result = ConfigBuilder::new().cargo_output_dir(path);
+            assert!(
+                matches!(result, Err(Error::AbsolutePathNotAllowed(ref p)) if p == Path::new(path)),
+                "{path}: expected AbsolutePathNotAllowed, got {result:?}"
+            );
+        }
+    }
 
     #[test]
     fn test_compile_no_input_files() {
