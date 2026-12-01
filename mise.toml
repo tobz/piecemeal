@@ -1,7 +1,7 @@
 [tools]
 "aqua:protoc" = "33.2"
 "cargo:cargo-binstall" = "1.16"
-"cargo:cargo-llvm-cov" = "0.6"
+"cargo:cargo-llvm-cov" = "0.9"
 "cargo:cargo-nextest" = "0.9"
 "cargo:cargo-release" = "0.25"
 "cargo:cargo-machete" = "0.9"
@@ -107,7 +107,13 @@ description = "Run a fuzz target (default: parse) for FUZZ_SECONDS seconds (defa
 usage = 'arg "[target]" default="parse" help="Fuzz target to run: parse or codegen"'
 dir = "fuzz"
 depends = ["fuzz:seed"]
-run = 'cargo +nightly fuzz run "${usage_target:-parse}" -- -max_total_time="${FUZZ_SECONDS:-60}"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+# `cargo fuzz` defaults to the target it was built for, which is musl for prebuilt binaries: use the host's instead.
+host="$(rustc +nightly -vV | sed -n 's/^host: //p')"
+cargo +nightly fuzz run --target "${host}" "${usage_target:-parse}" -- -max_total_time="${FUZZ_SECONDS:-60}"
+'''
 
 [tasks."fuzz:all"]
 description = "Run every fuzz target for FUZZ_SECONDS seconds (default: 60) each"
@@ -116,8 +122,9 @@ depends = ["fuzz:seed"]
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
+host="$(rustc +nightly -vV | sed -n 's/^host: //p')"
 for target in $(cargo +nightly fuzz list); do
-  cargo +nightly fuzz run "${target}" -- -max_total_time="${FUZZ_SECONDS:-60}"
+  cargo +nightly fuzz run --target "${host}" "${target}" -- -max_total_time="${FUZZ_SECONDS:-60}"
 done
 '''
 

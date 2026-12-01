@@ -17,7 +17,6 @@ edition = "2024"
 rust-version = "1.88"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/tobz/piecemeal"
-homepage = "https://github.com/tobz/piecemeal"
 keywords = ["protobuf", "protocol-buffers", "serialization", "streaming", "codegen"]
 categories = ["encoding"]
 

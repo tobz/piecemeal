@@ -254,14 +254,20 @@ pub mod protobuf {
         /// A single-precision (32-bit) IEEE 754 floating-point number: `float`.
         ///
         /// Values always occupy four bytes on the wire.
-        Float, Fixed32, packable = true, map_key = false
+        Float,
+        Fixed32,
+        packable = true,
+        map_key = false
     );
 
     marker_type!(
         /// A double-precision (64-bit) IEEE 754 floating-point number: `double`.
         ///
         /// Values always occupy eight bytes on the wire.
-        Double, Fixed64, packable = true, map_key = false
+        Double,
+        Fixed64,
+        packable = true,
+        map_key = false
     );
 
     marker_type!(
@@ -281,7 +287,10 @@ pub mod protobuf {
         /// UTF-8; use a `bytes` field for arbitrary binary data.
         ///
         /// Named `Str` rather than `String` so it can't be confused with (or shadow) [`std::string::String`].
-        Str, LengthDelimited, packable = false, map_key = true
+        Str,
+        LengthDelimited,
+        packable = false,
+        map_key = true
     );
 
     marker_type!(
@@ -290,7 +299,10 @@ pub mod protobuf {
         /// Accepts any value implementing [`AsRef<[u8]>`][AsRef], such as `&[u8]`, `Vec<u8>`, `&Vec<u8>`, `[u8; N]`,
         /// `&[u8; N]`, `Cow<[u8]>`, or `Box<[u8]>`, and references to them. As strings are valid byte sequences, this
         /// includes `&str` and `String` too.
-        Bytes, LengthDelimited, packable = false, map_key = false
+        Bytes,
+        LengthDelimited,
+        packable = false,
+        map_key = false
     );
 
     impl<E: Enumeration> ProtobufValue<E> for Enum<E> {}

@@ -15,8 +15,11 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # Pinned so that new lints in a fresh stable release can't break `main` without a code change. Bump deliberately.
-  LINT_TOOLCHAIN: "1.97"
+  # See `.config/nextest.toml`: report every failing test, not just the first.
+  NEXTEST_PROFILE: ci
+  # Used by the clippy and format jobs. Pinned so that new lints or formatting changes in a fresh stable release can't
+  # break `main` without a code change. Bump deliberately, together with `mise run lint` / `fmt:check` locally.
+  LINT_TOOLCHAIN: "1.100"
   # Must match `rust-version` in the workspace `Cargo.toml`.
   MSRV: "1.88"
 
@@ -84,8 +87,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: ${{ env.LINT_TOOLCHAIN }}
           components: rustfmt
       - name: Check formatting
         run: cargo fmt --all -- --check

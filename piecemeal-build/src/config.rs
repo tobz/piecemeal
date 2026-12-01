@@ -1183,7 +1183,11 @@ mod tests {
         let temp = tempdir().unwrap();
         // No package, so the module name would be derived from the (non-UTF-8) file name.
         let proto_path = temp.path().join(OsStr::from_bytes(b"bad\xff.proto"));
-        fs::write(&proto_path, "syntax = \"proto3\";\nmessage Empty {}\n").unwrap();
+        // Some filesystems (e.g. APFS on macOS) only allow UTF-8 file names, so there's nothing to test there.
+        if let Err(e) = fs::write(&proto_path, "syntax = \"proto3\";\nmessage Empty {}\n") {
+            eprintln!("skipping: this filesystem doesn't allow non-UTF-8 file names ({e})");
+            return;
+        }
 
         let err = ConfigBuilder::new()
             .input_files(&[&proto_path])
@@ -2020,7 +2024,8 @@ message TestMessage {
         assert_eq!(compile(&temp.path().join("first")), first);
         assert_eq!(compile(&temp.path().join("second")), first);
 
-        let paths: Vec<_> = first.keys().map(|p| p.to_str().unwrap()).collect();
+        // `/`-separated on every platform, so the expected list below holds on Windows too.
+        let paths: Vec<_> = first.keys().map(|p| manifest_entry(p)).collect();
         assert_eq!(
             paths,
             [
@@ -2112,7 +2117,7 @@ message TestMessage {
         compile(&remaining);
 
         let tree = read_tree(&output);
-        let paths: Vec<_> = tree.keys().map(|p| p.to_str().unwrap()).collect();
+        let paths: Vec<_> = tree.keys().map(|p| manifest_entry(p)).collect();
         assert_eq!(
             paths,
             [

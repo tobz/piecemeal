@@ -4666,6 +4666,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::single_range_in_vec_init)] // A list holding one reserved range, on purpose.
     fn test_sanity_checks_reserved_field_number_conflict() {
         let desc = FileDescriptor::default();
         let msg = Message {
@@ -4689,6 +4690,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::single_range_in_vec_init)] // A list holding one reserved range, on purpose.
     fn test_sanity_checks_valid_message() {
         let desc = FileDescriptor::default();
         let msg = Message {
@@ -4906,6 +4908,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::single_range_in_vec_init)] // A list holding one reserved range, on purpose.
     fn test_sanity_checks_reserved_field_in_oneof() {
         let desc = FileDescriptor::default();
         let mut msg = Message {
