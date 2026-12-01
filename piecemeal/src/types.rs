@@ -15,8 +15,10 @@ mod private {
 
     /// The encoding logic behind [`ProtobufValue`](super::ProtobufValue).
     ///
-    /// `ProtobufValue<T>` is implemented for every marker implementing `Encode<T>`. As this trait can't be named
-    /// outside of this crate, neither trait can be implemented outside of it, and their methods can't be called.
+    /// Every `Encode<T>` impl has a matching `ProtobufValue<T>` impl next to it. (They're written out rather than
+    /// derived with a blanket impl so that, when a value is rejected, rustc reports the public `ProtobufValue` trait and
+    /// its `on_unimplemented` notes instead of this one.) As this trait can't be named outside of this crate, neither
+    /// trait can be implemented outside of it, and their methods can't be called.
     pub trait Encode<T: ?Sized>: super::ProtobufType {
         /// Writes the value, without a tag.
         fn write_value<W: Encoder>(writer: &mut W, value: &T) -> io::Result<()>;
@@ -129,7 +131,7 @@ pub mod protobuf {
 
     use std::marker::PhantomData;
 
-    use super::{Encode, Enumeration, MapKey, ProtobufType, WireType};
+    use super::{Encode, Enumeration, MapKey, ProtobufType, ProtobufValue, WireType};
     use crate::encoding::Encoder;
 
     /// Implements `ProtobufValue<T>` and `ProtobufValue<&T>` for `$marker`, for each `T` in the list, by converting
@@ -141,6 +143,9 @@ pub mod protobuf {
         };
         ($marker:ty => $target:ty, $write_fn:ident, $convert:expr, [$($from_ty:ty),+ $(,)?]) => {
             $(
+                impl ProtobufValue<$from_ty> for $marker {}
+                impl<'a> ProtobufValue<&'a $from_ty> for $marker {}
+
                 impl Encode<$from_ty> for $marker {
                     #[inline]
                     fn write_value<W: Encoder>(writer: &mut W, value: &$from_ty) -> ::std::io::Result<()> {
@@ -288,6 +293,7 @@ pub mod protobuf {
         Bytes, LengthDelimited, packable = false, map_key = false
     );
 
+    impl<E: Enumeration> ProtobufValue<E> for Enum<E> {}
     impl<E: Enumeration> Encode<E> for Enum<E> {
         #[inline]
         fn write_value<W: Encoder>(writer: &mut W, value: &E) -> ::std::io::Result<()> {
@@ -295,6 +301,7 @@ pub mod protobuf {
         }
     }
 
+    impl<E: Enumeration> ProtobufValue<&E> for Enum<E> {}
     impl<'a, E: Enumeration> Encode<&'a E> for Enum<E> {
         #[inline]
         fn write_value<W: Encoder>(writer: &mut W, value: &&'a E) -> ::std::io::Result<()> {
@@ -304,6 +311,7 @@ pub mod protobuf {
 
     // Raw enum values, for values that have no variant in the generated enum (e.g. values of open proto3 enums that were
     // added after the code was generated, or that are forwarded from elsewhere).
+    impl<E: Enumeration> ProtobufValue<i32> for Enum<E> {}
     impl<E: Enumeration> Encode<i32> for Enum<E> {
         #[inline]
         fn write_value<W: Encoder>(writer: &mut W, value: &i32) -> ::std::io::Result<()> {
@@ -311,6 +319,7 @@ pub mod protobuf {
         }
     }
 
+    impl<E: Enumeration> ProtobufValue<&i32> for Enum<E> {}
     impl<'a, E: Enumeration> Encode<&'a i32> for Enum<E> {
         #[inline]
         fn write_value<W: Encoder>(writer: &mut W, value: &&'a i32) -> ::std::io::Result<()> {
@@ -318,6 +327,7 @@ pub mod protobuf {
         }
     }
 
+    impl<T: AsRef<str> + ?Sized> ProtobufValue<T> for Str {}
     impl<T: AsRef<str> + ?Sized> Encode<T> for Str {
         #[inline]
         fn write_value<W: Encoder>(writer: &mut W, value: &T) -> ::std::io::Result<()> {
@@ -325,6 +335,7 @@ pub mod protobuf {
         }
     }
 
+    impl<T: AsRef<[u8]> + ?Sized> ProtobufValue<T> for Bytes {}
     impl<T: AsRef<[u8]> + ?Sized> Encode<T> for Bytes {
         #[inline]
         fn write_value<W: Encoder>(writer: &mut W, value: &T) -> ::std::io::Result<()> {
@@ -476,9 +487,15 @@ pub trait ProtobufType: private::Sealed {
 ///
 /// impl ProtobufValue<Millis> for Varint<u64> {}
 /// ```
+#[diagnostic::on_unimplemented(
+    message = "values of type `{T}` can't be written to this field (encoded as `{Self}`)",
+    label = "`{T}` isn't accepted here",
+    note = "fields accept the Rust types that convert to their Protocol Buffers type without loss, and references to them; \
+            see the `piecemeal::types::protobuf` docs for the types each field accepts",
+    note = "if this is an integer or float literal, add a suffix matching the field (e.g. `5u64` or `0.5f32`): \
+            an unsuffixed literal can't pick between several accepted types, so it defaults to `i32` or `f64`"
+)]
 pub trait ProtobufValue<T: ?Sized>: Encode<T> {}
-
-impl<M: Encode<T>, T: ?Sized> ProtobufValue<T> for M {}
 
 /// A Protocol Buffers enumeration type.
 ///
