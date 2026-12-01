@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package oneofs.same_name_oneofs;
+
+// Several messages in the same package, each with a oneof named `payload`. The generated oneof builders must not
+// collide with each other.
+
+message First {
+    oneof payload {
+        string text = 1;
+        int32 number = 2;
+    }
+}
+
+message Second {
+    oneof payload {
+        bool flag = 1;
+        First first = 2;
+    }
+
+    // A nested message, which also has a oneof named `payload`.
+    message Nested {
+        oneof payload {
+            double amount = 1;
+            Second parent = 2;
+        }
+    }
+
+    Nested nested = 3;
+}

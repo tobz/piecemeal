@@ -1,0 +1,8 @@
+// Editions are valid, but not supported by piecemeal.
+edition = "2023";
+
+package unsupported.edition_2023;
+
+message Edition {
+  int32 value = 1;
+}

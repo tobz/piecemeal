@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package invalid.invalid_field_number;
+package invalid.field_number_zero;
 
 // Error: Field number must be greater than 0
 message Container {

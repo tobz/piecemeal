@@ -1,0 +1,71 @@
+// This file checks that comments in `.proto` files are carried over into the docs of the generated code safely: none
+// of the comments below may produce a doctest, broken Markdown, or a rustdoc warning in the crate including the code.
+
+syntax = "proto2";
+
+package edge_cases.doc_comments;
+
+// A message whose comment contains a Rust code block, which must not become a doctest:
+//
+// ```rust
+// panic!("this is not a doctest");
+// ```
+//
+// and an indented code block:
+//
+//     compile_error!("neither is this");
+//
+// and a [broken link], <b>unclosed HTML, a `stray backtick, and ``` ```` ````` runs of backticks.
+message Documented {
+    /* A block comment, with an intra-doc link to [`NotAnItem`], and a code block:
+       ```
+       compile_error!("not a doctest");
+       ```
+     */
+    optional int32 scalar = 1;
+
+    /**
+     * A Javadoc-style comment.
+     *
+     * ```should_panic
+     * not rust
+     * ```
+     */
+    repeated int32 packed_values = 2 [packed = true];
+
+    // A required field.
+    required string name = 3;
+
+    // A map field. */ This isn't the end of a comment.
+    map<string, int32> counts = 4;
+
+    // A message field.
+    optional Documented child = 5;
+
+    // A oneof.
+    oneof choice {
+        // A oneof member.
+        int32 number = 6;
+        // Another oneof member.
+        Documented nested = 7;
+    }
+
+    // An enum nested in a message.
+    enum Kind {
+        // The default value.
+        KIND_UNSPECIFIED = 0;
+        // A value with a `#[doc]` attribute and a `/// doc comment` in its comment.
+        KIND_SPECIAL = 1;
+    }
+
+    optional Kind kind = 8; // A trailing comment, which isn't carried over.
+}
+
+// An enum with aliases.
+enum Status {
+    option allow_alias = true;
+    // Started.
+    STARTED = 0;
+    // An alias for `STARTED`.
+    RUNNING = 0;
+}

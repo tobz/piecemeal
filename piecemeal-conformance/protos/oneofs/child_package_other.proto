@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package oneofs.child_package.other;
+
+// A child package of `oneofs.child_package`, which contains a message named `Other`.
+
+message Sub {
+    int32 z = 1;
+}

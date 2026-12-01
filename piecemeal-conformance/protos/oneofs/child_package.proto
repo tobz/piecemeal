@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package oneofs.child_package;
+
+// A message with a oneof (but no nested types), whose snake_case name matches a child package
+// (`oneofs.child_package.other`, in `child_package_other.proto`). The generated code must not declare two `other`
+// modules.
+
+message Other {
+    oneof payload {
+        int32 y = 1;
+        string s = 2;
+    }
+}

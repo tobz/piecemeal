@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package edge_cases.value_conversions;
+
+// Exercises the Rust types accepted by each kind of field: borrowed collections, owned and borrowed strings and bytes,
+// and lossless integer widening.
+message Conversions {
+    string name = 1;
+    bytes data = 2;
+    float ratio = 3;
+    double score = 4;
+    int64 total = 5;
+    repeated string tags = 6;
+    repeated bytes blobs = 7;
+    repeated int64 counts = 8;
+    repeated uint64 sizes = 9;
+    repeated double weights = 10;
+    map<string, string> labels = 11;
+    map<int64, bytes> chunks = 12;
+}

@@ -1,0 +1,131 @@
+// Exercises the parts of the `.proto` grammar that the parser must accept, whether or not they affect code generation:
+// single-quoted and concatenated strings, `import public` / `import weak`, options with aggregate values, `extend`
+// blocks, `reserved` ranges ending at `max`, signed / hex / octal enum values with options, type names that start with
+// scalar type keywords, qualified names with whitespace, empty statements, and services with streaming methods.
+syntax = 'proto' "3";
+
+package parser . features;
+
+import public 'parser/public_dep.proto';
+import weak "parser/weak_dep.proto";
+import "google/protobuf/descriptor.proto";
+
+option java_package = 'com.example' ".parser";
+option (file_meta) = {
+  name: "features"
+  tags: ["a", 'b;c', "}"]
+  nested { name: 'x' /* } */ }
+};
+;
+
+message Meta {
+  string name = 1;
+  repeated string tags = 2;
+  Meta nested = 3;
+}
+
+extend google.protobuf.FileOptions {
+  Meta file_meta = 50101;
+}
+
+extend google.protobuf.EnumValueOptions {
+  string label = 50102;
+}
+
+extend google.protobuf.MethodOptions {
+  Meta method_meta = 50103;
+}
+
+extend . google . protobuf.MessageOptions {
+  int32 message_level = 50104;
+}
+
+extend google.protobuf.OneofOptions {
+  bool oneof_flag = 50105;
+}
+
+// Message types whose names start with scalar type (or other) keywords.
+message int32Thing {
+  int32 value = 1;
+}
+
+message stringValue {
+  string value = 1;
+}
+
+message mapping {
+  bool enabled = 1;
+}
+
+message streamed {
+  int64 id = 1;
+}
+
+enum Signed {
+  ZERO = 0;
+  NEGATIVE = -1;
+  HEX = 0x1F [(label) = 'thirty-one'];
+  NEGATIVE_HEX = -0X10 [deprecated = true, (label) = "minus " 'sixteen'];
+  OCTAL = 017;
+  MIN = -2147483648;
+  MAX = 0x7FFFFFFF;
+  ;
+  reserved 2, 5 to 9, 1000 to 1999;
+  reserved -100 to -50;
+  reserved 'RETIRED', "ALSO_RETIRED";
+}
+
+enum Bounded {
+  UNBOUNDED = 0;
+  BOUNDED = 99;
+  reserved 100 to max;
+}
+
+message AllFeatures {
+  option (message_level) = 7;
+  option deprecated = false;
+  reserved 3, 10 to 12, 1000 to max;
+  reserved 'old_name', "other_old_name";
+  ;
+
+  int32Thing int32_thing = 1;
+  stringValue string_value = 2;
+  mapping mapping = 4;
+  map<string, stringValue> by_name = 5;
+  .parser.features.streamed streamed = 6;
+  parser . features . /* comment */ int32Thing spaced = 7;
+  Signed signed = 8;
+  repeated Signed signed_values = 9;
+  Bounded bounded = 17;
+
+  oneof choice {
+    option (oneof_flag) = true;
+    int32Thing chosen_thing = 13;
+    string chosen_name = 14;
+  }
+
+  message Nested {
+    extend google.protobuf.FieldOptions {
+      string field_note = 50106;
+    }
+
+    string note = 1 [(parser.features.AllFeatures.Nested.field_note) = 'n' "ote"];
+  }
+
+  Nested nested = 15;
+  parser.deps.PublicDep public_dep = 16;
+};
+
+service FeatureService {
+  option deprecated = true;
+
+  rpc Unary (AllFeatures) returns (.parser.features.AllFeatures);
+  rpc ClientStream (stream int32Thing) returns (streamed) {}
+  rpc ServerStream (streamed) returns (stream parser.features.stringValue) {
+    option (method_meta) = { name: "server"; tags: "x" };
+    option idempotency_level = NO_SIDE_EFFECTS;
+    ;
+  }
+  rpc BidiStream (stream .parser.features.streamed) returns (stream streamed);
+  ;
+}

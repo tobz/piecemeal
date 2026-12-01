@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+// Package segments are converted to snake_case module names: this package is generated as the module
+// `edge_cases::upper_case::mixed_case_pkg` (in `edge_cases/upper_case/mixed_case_pkg.rs`).
+package edge_cases.UpperCase.MixedCasePKG;
+
+enum Kind {
+    KIND_ZERO = 0;
+    KIND_ONE = 1;
+}
+
+message Item {
+    message Inner {
+        string name = 1;
+    }
+
+    int32 id = 1;
+    Inner inner = 2;
+    Kind kind = 3;
+    repeated Inner inners = 4;
+}

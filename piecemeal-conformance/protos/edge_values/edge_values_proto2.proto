@@ -1,0 +1,30 @@
+syntax = "proto2";
+
+// Proto2 messages for the byte-exact edge-value conformance suite (`src/tests/edge_values.rs`).
+package edge_values_proto2;
+
+enum Mode {
+    MODE_A = 1;
+    MODE_B = 2;
+}
+
+message Inner {
+    required int32 id = 1;
+}
+
+message Proto2 {
+    required int32 req_int32 = 1;
+    required string req_string = 2;
+    required Inner req_message = 3;
+    optional int32 opt_int32 = 4;
+    optional string opt_string = 5;
+    optional int32 def_int32 = 6 [default = 42];
+    optional string def_string = 7 [default = "hello"];
+    optional Mode def_mode = 8 [default = MODE_B];
+    optional double def_double = 9 [default = -1.5];
+    optional bytes def_bytes = 10 [default = "\x00\xff"];
+    optional sint64 opt_sint64 = 11;
+    repeated int32 unpacked = 12;
+    repeated int32 packed = 13 [packed = true];
+    repeated Mode modes = 14 [packed = true];
+}

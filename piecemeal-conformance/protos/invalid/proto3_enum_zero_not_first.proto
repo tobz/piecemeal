@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package invalid.proto3_enum_zero_not_first;
+
+// Error: In proto3, the first enum value must be 0, even if a zero value appears later
+enum BadEnum {
+    FIRST = 1;
+    ZERO = 0;
+}
+
+message Container {
+    BadEnum value = 1;
+}

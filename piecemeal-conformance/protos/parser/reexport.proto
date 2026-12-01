@@ -1,0 +1,9 @@
+// A file with no definitions of its own, which re-exports `public_dep.proto` with `import public`. No code is generated
+// for it.
+syntax = "proto3";
+
+package parser.reexport;
+
+import public "parser/public_dep.proto";
+
+option java_multiple_files = true;

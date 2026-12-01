@@ -1,0 +1,8 @@
+// A dependency that `features.proto` and `reexport.proto` import publicly.
+syntax = "proto3";
+
+package parser.deps;
+
+message PublicDep {
+  string value = 1;
+}

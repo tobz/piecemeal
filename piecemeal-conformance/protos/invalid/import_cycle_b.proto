@@ -1,0 +1,10 @@
+// Half of an import cycle: imports `import_cycle_a.proto`, which imports this file.
+syntax = "proto3";
+
+package invalid.import_cycle_b;
+
+import "import_cycle_a.proto";
+
+message B {
+  int32 x = 1;
+}

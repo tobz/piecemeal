@@ -1,17 +1,32 @@
 [package]
 name = "piecemeal"
-version = "0.1.0"
-description = "Generate Protocol Buffers messages in an incremental fashion."
+description = "Build Protocol Buffers messages incrementally, one field at a time, without first materializing them as Rust structs."
+version = { workspace = true }
 authors = { workspace = true }
 edition = { workspace = true }
+rust-version = { workspace = true }
 license = { workspace = true }
 repository = { workspace = true }
+documentation = "https://docs.rs/piecemeal"
+readme = "../README.md"
+keywords = { workspace = true }
+categories = { workspace = true }
+exclude = ["benches/"]
+
+[features]
+# Internal: compiles the `piecemeal::docs` tutorial module outside of docs.rs so its doctests can run. Not part of the
+# public API.
+__docs = []
 
 [dev-dependencies]
-criterion = { version = "0.5", features = ["html_reports"] }
+criterion = { version = "0.8", features = ["html_reports"] }
 
 [[bench]]
 name = "intrinsics"
+harness = false
+
+[[bench]]
+name = "scratch"
 harness = false
 
 [package.metadata.docs.rs]

@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+package invalid.map_double_key;
+
+// Error: map keys can't be floating-point numbers, bytes, enums, or messages
+message Container {
+    map<double, int32> entries = 1;
+}

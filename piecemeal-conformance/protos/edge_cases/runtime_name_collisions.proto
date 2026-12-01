@@ -1,0 +1,120 @@
+syntax = "proto3";
+
+package edge_cases.runtime_name_collisions;
+
+// Messages and enums named like `piecemeal` runtime items, Rust standard library items, and the generic parameters used
+// by generated builders. Generated code must refer to all of these by fully qualified or relative paths, so none of
+// these names can shadow (or be shadowed by) anything the generated code relies on.
+
+enum Enumeration {
+    ENUMERATION_ZERO = 0;
+    ENUMERATION_ONE = 1;
+    ENUMERATION_TWO = 2;
+}
+
+message Bytes {
+    bytes data = 1;
+    string text = 2;
+}
+
+message Writer {
+    Bytes bytes = 1;
+    repeated Bytes many = 2;
+}
+
+message ScratchWriter {
+    Writer writer = 1;
+}
+
+message Varint {
+    int32 a = 1;
+    repeated int32 packed = 2;
+    sint64 b = 3;
+}
+
+message Result {
+    Option option = 1;
+    oneof outcome {
+        Varint ok = 2;
+        string err = 3;
+    }
+}
+
+message Option {
+    Enum value = 1;
+}
+
+message Enum {
+    Enumeration value = 1;
+    repeated Enumeration values = 2;
+    map<string, Enumeration> by_name = 3;
+}
+
+message MessageBuilder {
+    message Nested {
+        MessageBuilder outer = 1;
+        Result result = 2;
+    }
+
+    map<string, Result> results = 1;
+    map<int32, string> names = 2;
+    Nested nested = 3;
+}
+
+// Named like the generic parameters of generated builders.
+message S {
+    F f = 1;
+}
+
+message F {
+    W w = 1;
+}
+
+message W {
+    int32 value = 1;
+}
+
+// Named like prelude items used by generated code.
+message Ok {
+    bool ok = 1;
+}
+
+message Default {
+    Ok ok = 1;
+}
+
+// Fields and oneofs named like the methods every generated builder defines (`new`, `finish`, and
+// `finish_length_delimited`), which are escaped with a trailing underscore.
+message BuilderMethods {
+    int32 new = 1;
+    string finish = 2;
+    repeated int32 finish_length_delimited = 3;
+    oneof choice {
+        // Oneof builders define `new`, too.
+        int32 new_choice = 4;
+        string other = 5;
+    }
+}
+
+message BuilderMethodOneofs {
+    oneof finish {
+        int32 new = 1;
+        int32 other = 2;
+    }
+}
+
+// Enum values named like the parameters and associated functions of generated code.
+enum Lowercase {
+    value = 0;
+    as_str_name = 1;
+    from_str_name = 2;
+    try_from = 3;
+}
+
+message UsesLowercase {
+    Lowercase lowercase = 1;
+    repeated Lowercase lowercases = 2;
+    oneof choice {
+        Lowercase chosen = 3;
+    }
+}

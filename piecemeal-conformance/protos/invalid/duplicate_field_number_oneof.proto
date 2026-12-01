@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package invalid.duplicate_field_number_oneof;
+
+// Error: A oneof field reuses the field number of a regular field
+message Container {
+    int32 first = 1;
+
+    oneof choice {
+        string second = 1;
+    }
+}

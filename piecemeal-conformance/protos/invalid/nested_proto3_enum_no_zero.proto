@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package invalid.nested_proto3_enum_no_zero;
+
+// Error: In proto3, the first enum value must be 0 (also for enums nested in messages)
+message Container {
+    enum BadEnum {
+        FIRST = 1;
+    }
+
+    BadEnum value = 1;
+}

@@ -8,6 +8,19 @@ enum PostStatus {
     ARCHIVED = 2;
 }
 
+// Who can see a blog post.
+enum Visibility {
+    option allow_alias = true;
+
+    VISIBILITY_UNSPECIFIED = 0;
+    VISIBILITY_PUBLIC = 1;
+    // An alias for VISIBILITY_PUBLIC.
+    VISIBILITY_LISTED = 1;
+    VISIBILITY_PRIVATE = 2;
+    // Negative values are allowed, and are encoded in ten bytes.
+    VISIBILITY_REDACTED = -1;
+}
+
 // An author of blog content.
 message Author {
     string name = 1;
@@ -19,6 +32,15 @@ message Comment {
     string author_name = 1;
     string content = 2;
     int64 timestamp = 3;
+
+    // Replies to this comment: a recursive message field
+    repeated Comment replies = 4;
+}
+
+// A set of images, featured on a blog post.
+message Gallery {
+    repeated string image_urls = 1;
+    string caption = 2;
 }
 
 // A blog post demonstrating all supported features.
@@ -46,10 +68,28 @@ message Post {
     oneof featured_media {
         string image_url = 8;
         string video_url = 9;
+        Gallery gallery = 20;
     }
 
     // Additional scalar types for demonstration
     int64 view_count = 10;
     double rating = 11;
     bool is_featured = 12;
+    bytes thumbnail = 13;
+    float score = 14;
+
+    // Map field (scalar to message)
+    map<string, Author> contributors = 15;
+
+    // Repeated packed scalar field: Unix timestamps of each edit
+    repeated int64 edit_timestamps = 16;
+
+    // Enum field with aliases and a negative value
+    Visibility visibility = 17;
+
+    // Repeated scalar field, explicitly unpacked
+    repeated int32 scores = 18 [packed = false];
+
+    // Repeated enum field (packed, like other numeric fields)
+    repeated PostStatus status_history = 19;
 }

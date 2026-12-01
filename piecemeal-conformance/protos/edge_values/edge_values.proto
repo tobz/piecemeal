@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+// Messages for the byte-exact edge-value conformance suite (`src/tests/edge_values.rs`).
+package edge_values;
+
+enum Level {
+    LEVEL_UNSPECIFIED = 0;
+    LOW = 1;
+    HIGH = 300;
+    NEGATIVE = -1;
+    MIN = -2147483648;
+    MAX = 2147483647;
+}
+
+message Scalars {
+    int32 int32_field = 1;
+    int64 int64_field = 2;
+    uint32 uint32_field = 3;
+    uint64 uint64_field = 4;
+    sint32 sint32_field = 5;
+    sint64 sint64_field = 6;
+    bool bool_field = 7;
+    fixed32 fixed32_field = 8;
+    fixed64 fixed64_field = 9;
+    sfixed32 sfixed32_field = 10;
+    sfixed64 sfixed64_field = 11;
+    float float_field = 12;
+    double double_field = 13;
+    string string_field = 14;
+    bytes bytes_field = 15;
+    Level enum_field = 16;
+}
+
+// Field numbers at the boundaries where the tag grows by a byte.
+message Tags {
+    int32 f1 = 1;
+    int32 f15 = 15;
+    int32 f16 = 16;
+    int32 f2047 = 2047;
+    int32 f2048 = 2048;
+    int32 f262143 = 262143;
+    int32 f262144 = 262144;
+    int32 f33554431 = 33554431;
+    int32 f33554432 = 33554432;
+    Blob blob_536870909 = 536870909;
+    repeated sint32 packed_536870910 = 536870910;
+    string f536870911 = 536870911;
+}
+
+message Blob {
+    bytes data = 1;
+}
+
+message BlobHolder {
+    Blob blob = 1;
+    bytes raw = 2;
+}
+
+message Recursive {
+    Recursive child = 1;
+    int32 depth = 2;
+}
+
+message Packed {
+    repeated int32 int32_values = 1;
+    repeated int64 int64_values = 2;
+    repeated uint32 uint32_values = 3;
+    repeated uint64 uint64_values = 4;
+    repeated sint32 sint32_values = 5;
+    repeated sint64 sint64_values = 6;
+    repeated bool bool_values = 7;
+    repeated fixed32 fixed32_values = 8;
+    repeated fixed64 fixed64_values = 9;
+    repeated sfixed32 sfixed32_values = 10;
+    repeated sfixed64 sfixed64_values = 11;
+    repeated float float_values = 12;
+    repeated double double_values = 13;
+    repeated Level enum_values = 14;
+    // Not packable: always one tagged field per value.
+    repeated string string_values = 15;
+    repeated bytes bytes_values = 16;
+    repeated Blob message_values = 17;
+    // Packed records inside a nested message.
+    Packed nested = 18;
+}
+
+message Unpacked {
+    repeated int32 int32_values = 1 [packed = false];
+    repeated int64 int64_values = 2 [packed = false];
+    repeated uint32 uint32_values = 3 [packed = false];
+    repeated uint64 uint64_values = 4 [packed = false];
+    repeated sint32 sint32_values = 5 [packed = false];
+    repeated sint64 sint64_values = 6 [packed = false];
+    repeated bool bool_values = 7 [packed = false];
+    repeated fixed32 fixed32_values = 8 [packed = false];
+    repeated fixed64 fixed64_values = 9 [packed = false];
+    repeated sfixed32 sfixed32_values = 10 [packed = false];
+    repeated sfixed64 sfixed64_values = 11 [packed = false];
+    repeated float float_values = 12 [packed = false];
+    repeated double double_values = 13 [packed = false];
+    repeated Level enum_values = 14 [packed = false];
+}
+
+message Maps {
+    map<int32, string> int32_key = 1;
+    map<int64, string> int64_key = 2;
+    map<uint32, string> uint32_key = 3;
+    map<uint64, string> uint64_key = 4;
+    map<sint32, string> sint32_key = 5;
+    map<sint64, string> sint64_key = 6;
+    map<fixed32, string> fixed32_key = 7;
+    map<fixed64, string> fixed64_key = 8;
+    map<sfixed32, string> sfixed32_key = 9;
+    map<sfixed64, string> sfixed64_key = 10;
+    map<bool, string> bool_key = 11;
+    map<string, string> string_key = 12;
+
+    map<string, int32> int32_value = 13;
+    map<string, sint64> sint64_value = 14;
+    map<string, fixed64> fixed64_value = 15;
+    map<string, float> float_value = 16;
+    map<string, double> double_value = 17;
+    map<string, bool> bool_value = 18;
+    map<string, bytes> bytes_value = 19;
+    map<string, Level> enum_value = 20;
+    map<string, Blob> message_value = 21;
+    map<sint32, Blob> sint32_message_value = 22;
+}
+
+message Oneofs {
+    oneof choice {
+        int32 int32_choice = 1;
+        sint64 sint64_choice = 2;
+        fixed32 fixed32_choice = 3;
+        double double_choice = 4;
+        bool bool_choice = 5;
+        string string_choice = 6;
+        bytes bytes_choice = 7;
+        Level enum_choice = 8;
+        Blob message_choice = 9;
+    }
+}

@@ -1,0 +1,17 @@
+syntax = "proto2";
+
+package edge_cases.reserved_snake_case_name;
+
+// The field `fooBar` is converted to `foo_bar` in the generated code, but validation must compare the names as written
+// in the `.proto` file, so it does not conflict with the reserved name "foo_bar".
+
+message Outer {
+    message Inner {
+        reserved "foo_bar";
+        optional int32 fooBar = 1;
+    }
+
+    reserved "bar_baz";
+    optional int32 barBaz = 2;
+    optional Inner i = 1;
+}

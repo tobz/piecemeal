@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package invalid.reserved_field_name_used_later_statement;
+
+// Error: Field name "older_field" is reserved by the second `reserved` statement but used
+message Container {
+    reserved "old_field";
+    reserved "older_field";
+
+    int32 older_field = 1;
+}

@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package edge_cases.field_option_lists_proto3;
+
+// Comma-separated field option lists in proto3, where repeated scalars are packed by default.
+message OptionLists3 {
+    // Explicitly unpacked, with `packed` last.
+    repeated int32 a = 1 [deprecated = true, packed = false];
+    // Explicitly packed, with `packed` first.
+    repeated int32 b = 2 [packed = true, deprecated = true];
+    // No `packed` option: proto3 default (packed).
+    repeated int32 c = 3 [deprecated = true, json_name = "c],x"];
+}

@@ -2,9 +2,20 @@
 
 use crate::types::WireType;
 
+/// Largest field number allowed by the Protocol Buffers specification (`2^29 - 1`).
+const MAX_FIELD_NUMBER: u32 = (1 << 29) - 1;
+
 /// Computes the tag value for the given field number and wire type.
+///
+/// `field_number` must be in the range `1..=536870911`. Larger values would have their high bits shifted out, silently
+/// producing the tag of a different field. This is checked by a debug assertion; generated code only ever passes field
+/// numbers that were validated during code generation.
 #[inline]
 pub const fn tag(field_number: u32, wire_type: WireType) -> u32 {
+    debug_assert!(
+        field_number >= 1 && field_number <= MAX_FIELD_NUMBER,
+        "field number must be in the range 1..=536870911"
+    );
     (field_number << 3) | wire_type.as_u32()
 }
 
@@ -73,7 +84,7 @@ pub const fn sizeof_sint32(v: i32) -> usize {
     sizeof_varint(((v << 1) ^ (v >> 31)) as u32 as u64)
 }
 
-/// Computes the total field length for a fixed-size i64 field.
+/// Computes the total field length for a zigzag-encoded i64 field.
 #[inline]
 pub const fn sizeof_sint64(v: i64) -> usize {
     sizeof_varint(((v << 1) ^ (v >> 63)) as u64)
@@ -139,6 +150,26 @@ mod tests {
     fn test_tag_fixed32() {
         assert_eq!(tag(1, WireType::Fixed32), 0x0d); // (1 << 3) | 5 = 13
         assert_eq!(tag(2, WireType::Fixed32), 0x15); // (2 << 3) | 5 = 21
+    }
+
+    #[test]
+    fn test_tag_max_field_number() {
+        assert_eq!(tag(MAX_FIELD_NUMBER, WireType::Varint), 0xFFFF_FFF8);
+        assert_eq!(tag(MAX_FIELD_NUMBER, WireType::Fixed32), 0xFFFF_FFFD);
+    }
+
+    #[test]
+    #[cfg(debug_assertions)]
+    #[should_panic(expected = "field number must be in the range")]
+    fn test_tag_zero_field_number_panics() {
+        let _ = tag(0, WireType::Varint);
+    }
+
+    #[test]
+    #[cfg(debug_assertions)]
+    #[should_panic(expected = "field number must be in the range")]
+    fn test_tag_too_large_field_number_panics() {
+        let _ = tag(MAX_FIELD_NUMBER + 1, WireType::Varint);
     }
 
     // sizeof_varint() tests - boundary conditions at 7-bit intervals

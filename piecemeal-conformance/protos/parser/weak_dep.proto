@@ -1,0 +1,8 @@
+// A dependency that `features.proto` imports weakly.
+syntax = "proto3";
+
+package parser.weak_deps;
+
+message WeakDep {
+  string value = 1;
+}

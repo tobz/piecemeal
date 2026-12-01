@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package invalid.enum_alias_without_allow_alias;
+
+// Two names for the same number, without `option allow_alias = true;`.
+enum Phase {
+    PHASE_UNSPECIFIED = 0;
+    PHASE_STARTED = 1;
+    PHASE_RUNNING = 1;
+}

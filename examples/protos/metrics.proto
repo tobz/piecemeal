@@ -1,32 +1,60 @@
+// Metrics, as an agent might send them to a backend. Used by the `examples` crate.
 syntax = "proto3";
 
-package metrics_example;
+package metrics.v1;
 
-message Metadata {
-	uint32 origin_product_id = 1;
-    uint32 origin_service_id = 2;
+// The kind of a metric series, which determines the kind of its points' values.
+enum MetricType {
+  METRIC_TYPE_UNSPECIFIED = 0;
+  METRIC_TYPE_COUNTER = 1;
+  METRIC_TYPE_GAUGE = 2;
+  METRIC_TYPE_DISTRIBUTION = 3;
 }
 
+// Where a series was collected.
+message Origin {
+  string hostname = 1;
+  // A key of `MetricPayload.services`.
+  uint32 service_id = 2;
+}
+
+// A summary of many samples, as a histogram.
+message Distribution {
+  uint64 count = 1;
+  double sum = 2;
+  // Upper bounds of the buckets (packed, as is the default in proto3).
+  repeated double bucket_bounds = 3;
+  // The number of samples in each bucket.
+  repeated uint64 bucket_counts = 4;
+}
+
+// A single value of a series, at a point in time.
+message Point {
+  int64 unix_timestamp = 1;
+  oneof value {
+    uint64 counter = 2;
+    double gauge = 3;
+    Distribution distribution = 4;
+  }
+}
+
+// A named metric, with its tags and points.
+message MetricSeries {
+  string name = 1;
+  MetricType metric_type = 2;
+  map<string, string> tags = 3;
+  repeated Point points = 4;
+  Origin origin = 5;
+}
+
+// A service that series can refer to by ID.
+message Service {
+  string name = 1;
+  string version = 2;
+}
+
+// A batch of series.
 message MetricPayload {
-    enum AggregationType {
-      UNSPECIFIED = 0;
-      DELTA = 1;
-      CUMULATIVE = 2;
-    }
-
-    message MetricPoint {
-        double value = 1;
-        int64 unix_timestamp = 2;
-    }
-
-    message MetricSeries {
-        string name = 1;
-        repeated string tags = 2;
-        repeated MetricPoint points = 3;
-        AggregationType aggregation_type = 4;
-        Metadata metadata = 5;
-        map<string, string> labels = 6;
-    }
-
-    repeated MetricSeries series = 1;
+  repeated MetricSeries series = 1;
+  map<uint32, Service> services = 2;
 }

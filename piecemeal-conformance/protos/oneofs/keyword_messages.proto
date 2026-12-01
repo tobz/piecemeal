@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package oneofs.keyword_messages;
+
+// Messages named after Rust keywords. Oneof builders and submodules for nested types are derived from the message
+// name, so they must not produce keywords like `type` or `match` in the generated code.
+
+message Type {
+    oneof kind {
+        int32 a = 1;
+        string b = 2;
+    }
+}
+
+message Match {
+    oneof v {
+        int32 x = 1;
+    }
+}
+
+// A keyword-named message with nested types, which live in a submodule named after the message.
+message Ref {
+    message Inner {
+        int32 z = 1;
+    }
+
+    enum Kind {
+        KIND_UNSPECIFIED = 0;
+        KIND_OTHER = 1;
+    }
+
+    Inner inner = 1;
+    Kind kind = 2;
+
+    oneof target {
+        Inner other_inner = 3;
+        Type type = 4;
+    }
+}

@@ -1,0 +1,17 @@
+syntax = "proto2";
+
+package packing.mixed_syntax;
+
+// Shares a package with a proto3 file. Implicit packing must follow this file's syntax (proto2: unpacked), not the
+// syntax of whichever file in the package happens to be processed first.
+message Proto2Values {
+    // No `packed` option: proto2 default, unpacked.
+    repeated int32 values = 1;
+    // Explicit option always wins.
+    repeated int32 explicit_packed = 2 [packed = true];
+
+    message Nested {
+        // No `packed` option: proto2 default, unpacked.
+        repeated int32 values = 1;
+    }
+}

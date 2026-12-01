@@ -1,0 +1,10 @@
+// A file that imports itself.
+syntax = "proto3";
+
+package invalid.import_self;
+
+import "import_self.proto";
+
+message Selfish {
+  int32 x = 1;
+}

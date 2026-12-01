@@ -1,9 +1,13 @@
 //! Benchmarks for intrinsic protobuf encoding operations.
 
-use criterion::{BenchmarkId, Criterion, black_box, criterion_group, criterion_main};
+use std::hint::black_box;
+
+use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 use piecemeal::{
-    Writer,
-    helpers::{sizeof_int32, sizeof_int64, sizeof_sint32, sizeof_sint64, sizeof_varint, tag},
+    __private::{
+        Encoder,
+        helpers::{sizeof_int32, sizeof_int64, sizeof_sint32, sizeof_sint64, sizeof_varint, tag},
+    },
     types::WireType,
 };
 

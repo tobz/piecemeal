@@ -1,0 +1,10 @@
+// Uses a type that is only visible through the `import public` in `reexport.proto`.
+syntax = "proto3";
+
+package parser.uses_public;
+
+import 'parser/reexport.proto';
+
+message UsesPublic {
+  parser.deps.PublicDep dep = 1;
+}

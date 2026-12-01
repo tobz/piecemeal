@@ -7,13 +7,18 @@ license = { workspace = true }
 publish = false
 
 [dependencies]
-piecemeal = { path = "../piecemeal" }
-prost = "0.13"
+piecemeal = { workspace = true }
+prost = "0.14"
 
 [build-dependencies]
-piecemeal-build = { path = "../piecemeal-build" }
-prost-build = "0.13"
+piecemeal-build = { workspace = true }
+prost-build = "0.14"
 walkdir = "2"
 
 [dev-dependencies]
-piecemeal-build = { path = "../piecemeal-build" }
+piecemeal-build = { workspace = true }
+proptest = { version = "1.9", default-features = false, features = ["std"] }
+
+[package.metadata.release]
+# Not published: `cargo release` leaves this crate alone.
+release = false

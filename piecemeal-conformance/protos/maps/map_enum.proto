@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package maps.map_enum;
+
+enum Kind {
+    KIND_UNSPECIFIED = 0;
+    ALPHA = 1;
+    BETA = 2;
+    MINUS = -7;
+}
+
+message MapEnums {
+    enum Inner {
+        INNER_UNSPECIFIED = 0;
+        INNER_ONE = 1;
+    }
+
+    map<string, Kind> by_name = 1;
+    map<int32, Kind> by_id = 2;
+    map<string, Inner> nested_by_name = 3;
+}

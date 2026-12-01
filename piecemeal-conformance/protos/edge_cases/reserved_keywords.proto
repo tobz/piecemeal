@@ -2,9 +2,9 @@ syntax = "proto3";
 
 package edge_cases.reserved_keywords;
 
-// Test that Rust reserved keywords are handled correctly in generated code.
-// Note: 'async' and 'await' are missing from piecemeal's keyword list - that's a bug to fix.
-// This test uses keywords that ARE in the list.
+// Test that Rust reserved keywords are handled correctly in generated code, including keywords added in the 2018
+// edition (`async`, `await`, `dyn`, `try`) and reserved keywords (`macro`). (`gen`, reserved in the 2024 edition, and
+// `_` are covered by piecemeal-build's own tests, as prost doesn't escape them.)
 message KeywordMessage {
     string type = 1;
     int32 match = 2;
@@ -15,4 +15,9 @@ message KeywordMessage {
     bool pub = 7;
     int32 use = 8;
     string crate = 9;
+    int32 async = 10;
+    int32 await = 11;
+    int32 dyn = 12;
+    int32 try = 13;
+    int32 macro = 14;
 }

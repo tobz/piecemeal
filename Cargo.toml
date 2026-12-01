@@ -2,17 +2,27 @@
 members = [
   "examples",
   "piecemeal",
+  "piecemeal-bench",
   "piecemeal-build",
   "piecemeal-conformance",
 ]
-resolver = "2"
+# The fuzz targets (run with `cargo +nightly fuzz`) are a separate workspace, as they need nightly and libFuzzer.
+exclude = ["fuzz"]
+resolver = "3"
 
 [workspace.package]
+version = "0.1.0"
 authors = ["Toby Lawrence <toby@nuclearfurnace.com>"]
 edition = "2024"
-license = "Apache-2.0"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
 repository = "https://github.com/tobz/piecemeal"
+keywords = ["protobuf", "protocol-buffers", "serialization", "streaming", "codegen"]
+categories = ["encoding"]
 
 [workspace.dependencies]
+# `piecemeal-build` generates code that depends on `piecemeal` internals, so the two are versioned in lockstep and the
+# requirement is exact. `cargo release` (see `release.toml`) bumps this alongside the workspace version.
+piecemeal = { path = "piecemeal", version = "=0.1.0" }
+piecemeal-build = { path = "piecemeal-build", version = "=0.1.0" }
 nom = { version = "8", default-features = false, features = ["std"] }
-tracing = { version = "0.1", default-features = false, features = ["std"] }

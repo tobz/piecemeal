@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package packing.map_value_nested;
+
+message Holder {
+    // Only reachable through the map value below, never through a plain message field.
+    message Value {
+        // No `packed` option: proto3 default, packed.
+        repeated int32 nums = 1;
+    }
+
+    map<string, Value> by_name = 1;
+}

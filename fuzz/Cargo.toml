@@ -1,0 +1,31 @@
+[package]
+name = "piecemeal-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+piecemeal-build = { path = "../piecemeal-build", features = ["__fuzz"] }
+
+# Not a member of the main workspace, so that `cargo` commands there don't need nightly or build libFuzzer.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "parse"
+path = "fuzz_targets/parse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "codegen"
+path = "fuzz_targets/codegen.rs"
+test = false
+doc = false
+bench = false

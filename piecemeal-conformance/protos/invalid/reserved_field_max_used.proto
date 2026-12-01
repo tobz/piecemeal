@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+message Reserved {
+  int32 ok = 1;
+  int32 too_far = 536870911;
+  reserved 1000 to max;
+}

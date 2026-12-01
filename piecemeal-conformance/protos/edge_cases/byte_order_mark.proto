@@ -1,0 +1,9 @@
+﻿// A file starting with a UTF-8 byte order mark, as written by some Windows editors.
+syntax = "proto3";
+
+package edge_cases.bom;
+
+// A message.
+message WithBom {
+  int32 a = 1;
+}

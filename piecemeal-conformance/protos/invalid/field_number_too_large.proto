@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+package invalid.field_number_too_large;
+
+// Error: Field numbers must be at most 536870911 (2^29 - 1)
+message Container {
+    int32 too_large = 536870912;
+}

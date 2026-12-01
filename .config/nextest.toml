@@ -1,0 +1,6 @@
+# cargo-nextest configuration: https://nexte.st/docs/configuration/
+
+# Used by CI (`NEXTEST_PROFILE=ci`): run every test instead of stopping at the first failure, so that a platform-specific
+# failure doesn't hide the others.
+[profile.ci]
+fail-fast = false

@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+enum Reserved {
+  ZERO = 0;
+  BIG = 0x7FFFFFFF;
+  reserved 1000 to max;
+}
