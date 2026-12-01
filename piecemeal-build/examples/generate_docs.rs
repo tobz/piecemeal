@@ -12,6 +12,7 @@ fn main() {
         .input_files(&[
             "piecemeal/protos/docs/tutorial.proto",
             "piecemeal/protos/docs/blog.proto",
+            "piecemeal/protos/docs/legacy.proto",
         ])
         .output_dir(output_dir)
         .include_paths(&["piecemeal/protos/docs"])

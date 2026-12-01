@@ -1,0 +1,14 @@
+syntax = "proto2";
+
+package invalid.map_enum_value_no_zero_proto2;
+
+// Enums used as map values must have 0 as their first value, even in proto2.
+
+enum E2 {
+    A = -5;
+    B = 1;
+}
+
+message M2 {
+    map<string, E2> m = 3;
+}

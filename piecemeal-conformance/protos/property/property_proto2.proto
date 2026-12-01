@@ -1,0 +1,26 @@
+syntax = "proto2";
+
+// Proto2 messages for the property-based differential tests (`src/tests/property.rs`), where every set field is
+// written explicitly, even when it holds its default value.
+package property_proto2;
+
+// A closed enum.
+enum Kind {
+    KIND_ONE = 1;
+    KIND_TWO = 2;
+    KIND_MINUS = -3;
+}
+
+message Record {
+    required int32 id = 1;
+    optional sint64 delta = 2;
+    optional string label = 3 [default = "none"];
+    optional Kind kind = 4 [default = KIND_TWO];
+    optional double weight = 5 [default = 1.5];
+    optional bytes payload = 6;
+    repeated fixed32 packed_values = 7 [packed = true];
+    repeated int64 unpacked_values = 8;
+    repeated Kind kinds = 9;
+    optional Record next = 10;
+    repeated Record items = 11;
+}

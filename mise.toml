@@ -1,16 +1,40 @@
 [tools]
-"cargo:cargo-binstall" = "latest"
-"cargo:cargo-llvm-cov" = "latest"
-"cargo:cargo-nextest" = "latest"
 "aqua:protoc" = "33.2"
+"cargo:cargo-binstall" = "1.16"
+"cargo:cargo-llvm-cov" = "0.6"
+"cargo:cargo-nextest" = "0.9"
+"cargo:cargo-release" = "0.25"
+"cargo:cargo-machete" = "0.9"
+"aqua:EmbarkStudios/cargo-deny" = "0.18"
+"aqua:orhun/git-cliff" = "2"
+
+# --- Build & test ----------------------------------------------------------------------------------------------------
 
 [tasks.build]
 description = "Build all workspace crates"
-run = "cargo build --workspace"
+run = "cargo build --workspace --all-targets"
 
 [tasks.test]
-description = "Run all tests"
+description = "Run all tests (excluding doctests)"
 run = "cargo nextest run --workspace"
+
+[tasks."test:doc"]
+description = "Run all doctests, including the tutorial in `piecemeal::docs`"
+run = "cargo test --doc --workspace --features piecemeal/__docs"
+
+[tasks.msrv]
+description = "Check that the published crates build on the minimum supported Rust version"
+run = "cargo +1.88 check -p piecemeal -p piecemeal-build"
+
+[tasks.bench]
+description = "Run all benchmarks: runtime micro-benchmarks, and piecemeal vs. prost (extra args go to criterion)"
+run = "cargo bench --package piecemeal --package piecemeal-bench --bench '*' --"
+
+[tasks.coverage]
+description = "Generate code coverage report"
+run = "cargo llvm-cov --workspace --codecov --output-path codecov.json"
+
+# --- Lints & checks --------------------------------------------------------------------------------------------------
 
 [tasks.fmt]
 description = "Format code"
@@ -22,27 +46,145 @@ run = "cargo fmt --all -- --check"
 
 [tasks.lint]
 description = "Run clippy"
-run = "cargo clippy --workspace --all-targets -- -D warnings"
+run = "cargo clippy --workspace --all-targets --all-features -- -D warnings"
 
-[tasks.coverage]
-description = "Generate code coverage report"
-run = "cargo llvm-cov --workspace --codecov --output-path codecov.json"
+[tasks.doc]
+description = "Build documentation the same way docs.rs does (requires nightly)"
+env = { RUSTDOCFLAGS = "--cfg docsrs -D warnings" }
+run = "cargo +nightly doc --no-deps -p piecemeal -p piecemeal-build --all-features"
+
+[tasks.deny]
+description = "Check dependency licenses, advisories, and sources"
+run = "cargo deny check"
+
+[tasks.machete]
+description = "Check for unused dependencies"
+run = "cargo machete"
 
 [tasks.check]
-description = "Run all checks (fmt, lint, test)"
-depends = ["fmt:check", "lint", "test"]
+description = "Run all local checks (fmt, lint, tests, doctests, codegen)"
+depends = ["fmt:check", "lint", "test", "test:doc", "codegen:check"]
 
-[tasks.bench]
-description = "Run benchmarks"
-run = "cargo bench --package piecemeal"
+# --- Codegen ---------------------------------------------------------------------------------------------------------
 
 [tasks.codegen]
-description = "Generate code from proto files"
+description = "Regenerate the checked-in example code used by the `piecemeal::docs` tutorial"
 run = "cargo run --package piecemeal-build --example generate_docs"
 
 [tasks."codegen:check"]
-description = "Check that generated code is up to date"
+description = "Check that the checked-in generated code is up to date"
 run = """
 cargo run --package piecemeal-build --example generate_docs
 git diff --exit-code piecemeal/src/docs/generated/
+if [ -n "$(git status --porcelain --untracked-files=all piecemeal/src/docs/generated/)" ]; then
+  echo "error: untracked or modified files in piecemeal/src/docs/generated/:" >&2
+  git status --porcelain --untracked-files=all piecemeal/src/docs/generated/ >&2
+  exit 1
+fi
 """
+
+# --- Fuzzing ---------------------------------------------------------------------------------------------------------
+# Requires nightly and `cargo-fuzz` (`cargo install cargo-fuzz`). Findings are written to `fuzz/artifacts/<target>/`.
+
+[tasks."fuzz:seed"]
+description = "Seed the fuzzing corpora with the conformance test `.proto` files"
+dir = "fuzz"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+for target in parse codegen; do
+  mkdir -p "corpus/${target}"
+  find ../piecemeal-conformance/protos -name '*.proto' -type f | while read -r file; do
+    # Named after the path, as many files share a name.
+    name="${file#../piecemeal-conformance/protos/}"
+    cp "${file}" "corpus/${target}/${name//\//_}"
+  done
+done
+'''
+
+[tasks.fuzz]
+description = "Run a fuzz target (default: parse) for FUZZ_SECONDS seconds (default: 60)"
+usage = 'arg "[target]" default="parse" help="Fuzz target to run: parse or codegen"'
+dir = "fuzz"
+depends = ["fuzz:seed"]
+run = 'cargo +nightly fuzz run "${usage_target:-parse}" -- -max_total_time="${FUZZ_SECONDS:-60}"'
+
+[tasks."fuzz:all"]
+description = "Run every fuzz target for FUZZ_SECONDS seconds (default: 60) each"
+dir = "fuzz"
+depends = ["fuzz:seed"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+for target in $(cargo +nightly fuzz list); do
+  cargo +nightly fuzz run "${target}" -- -max_total_time="${FUZZ_SECONDS:-60}"
+done
+'''
+
+# --- Release ---------------------------------------------------------------------------------------------------------
+
+[tasks.changelog]
+description = "Preview the CHANGELOG.md entry that git-cliff would generate from the commits since the last release"
+run = "git-cliff --unreleased --strip header"
+
+[tasks."changelog:release"]
+description = "Add the CHANGELOG.md entry for an upcoming release (run by `cargo release`, as its pre-release hook)"
+usage = 'arg "<version>" help="Version being released, without a leading `v`"'
+# If CHANGELOG.md has a hand-written `## [Unreleased]` section, it becomes the release's entry. Otherwise, git-cliff
+# generates the entry from the commits since the last release, and prepends it below the header.
+#
+# `cargo release` runs its pre-release hook once per released crate, and in dry runs too (with `DRY_RUN=true`), so this
+# only changes CHANGELOG.md once, and never in a dry run.
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+version="${usage_version}"
+heading="## [${version}] - $(date -u +%Y-%m-%d)"
+if grep -q "^## \[${version}\]" CHANGELOG.md; then
+  echo "CHANGELOG.md already has an entry for ${version}."
+  exit 0
+fi
+has_unreleased=false
+if grep -q '^## \[Unreleased\]$' CHANGELOG.md; then
+  has_unreleased=true
+fi
+if [ "${DRY_RUN:-false}" = "true" ]; then
+  if [ "${has_unreleased}" = "true" ]; then
+    echo "Dry run: would rename the [Unreleased] section of CHANGELOG.md to: ${heading}"
+  else
+    echo "Dry run: would prepend this entry to CHANGELOG.md:"
+    git-cliff --unreleased --tag "v${version}" --strip header
+  fi
+  exit 0
+fi
+if [ "${has_unreleased}" = "true" ]; then
+  sed -i.bak "s/^## \[Unreleased\]\$/${heading}/" CHANGELOG.md
+  rm CHANGELOG.md.bak
+else
+  git-cliff --unreleased --tag "v${version}" --prepend CHANGELOG.md
+fi
+'''
+
+[tasks."publish:dry-run"]
+description = "Package and verify all publishable crates without uploading"
+run = "cargo publish --workspace --dry-run --allow-dirty"
+
+[tasks.release]
+description = "Cut a lockstep release of piecemeal + piecemeal-build (dry-run unless --execute is passed)"
+usage = '''
+arg "[level]" help="Version bump: major, minor, patch, or an explicit version. Omit to release the current version as-is (e.g. the first 0.1.0 release)."
+flag "--execute" help="Actually perform the release (bump, changelog, commit, tag, publish, push)"
+'''
+run = '''
+set -euo pipefail
+mise run check
+mise run publish:dry-run
+args=(--workspace)
+if [ -n "${usage_level:-}" ]; then args=("${usage_level}" "${args[@]}"); fi
+if [ "${usage_execute:-false}" = "true" ]; then
+  cargo release "${args[@]}" --execute
+else
+  echo "Dry run. Re-run with --execute to actually release."
+  cargo release "${args[@]}"
+fi
+'''

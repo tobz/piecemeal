@@ -1,0 +1,16 @@
+# Configuration for `cargo release`. Run via `mise run release <level>` (dry-run by default).
+#
+# `piecemeal` and `piecemeal-build` are versioned in lockstep: generated code depends on runtime internals, so a given
+# `piecemeal-build` release is only guaranteed to work with the `piecemeal` release of the same version.
+shared-version = true
+consolidate-commits = true
+allow-branch = ["main"]
+tag-name = "v{{version}}"
+tag-message = "Release {{version}}"
+pre-release-commit-message = "chore: release {{version}}"
+# Add the release's CHANGELOG.md entry, as part of the release commit. `cargo release` runs this once per released crate
+# (and in dry runs, with `DRY_RUN=true`), but the task only changes CHANGELOG.md once, and never in a dry run. Crates
+# that aren't published opt out of releases with `[package.metadata.release] release = false`.
+pre-release-hook = ["mise", "run", "changelog:release", "--", "{{version}}"]
+publish = true
+push = true

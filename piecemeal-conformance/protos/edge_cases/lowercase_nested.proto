@@ -1,0 +1,21 @@
+// Messages whose names are already snake_case, with nested types: their submodules get a trailing underscore, so that
+// they don't collide with the messages' own types.
+syntax = "proto3";
+
+package edge_cases.lowercase_nested;
+
+message union {
+  message raw {
+    int32 a = 1;
+  }
+  raw r = 1;
+  repeated raw rs = 2;
+}
+
+message foo {
+  enum kind {
+    KIND_UNSPECIFIED = 0;
+  }
+  kind k = 1;
+  union u = 2;
+}

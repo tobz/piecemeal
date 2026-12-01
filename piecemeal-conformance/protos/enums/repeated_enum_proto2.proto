@@ -1,0 +1,16 @@
+syntax = "proto2";
+
+package enums.repeated_enum_proto2;
+
+enum Level {
+    LOW = 1;
+    HIGH = 2;
+    BELOW_ZERO = -5;
+}
+
+message Proto2RepeatedEnums {
+    // Unpacked by default in proto2.
+    repeated Level levels = 1;
+    repeated Level packed_levels = 2 [packed = true];
+    optional Level single_level = 3;
+}

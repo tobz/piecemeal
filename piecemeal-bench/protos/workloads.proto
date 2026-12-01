@@ -1,0 +1,37 @@
+// Synthetic messages that each stress one aspect of encoding.
+
+syntax = "proto3";
+
+package workloads;
+
+// Tag-heavy events, where most of the payload is `map<string, string>` entries.
+message TaggedEvent {
+    string name = 1;
+    int64 timestamp = 2;
+    map<string, string> tags = 3;
+}
+
+message EventBatch {
+    repeated TaggedEvent events = 1;
+}
+
+// A deeply-nested chain of messages.
+message Node {
+    uint64 id = 1;
+    string label = 2;
+    Node child = 3;
+}
+
+// A message dominated by one large `bytes` field.
+message Blob {
+    string name = 1;
+    bytes data = 2;
+    fixed64 checksum = 3;
+}
+
+// Many small integers in packed repeated fields.
+message Samples {
+    repeated uint32 counts = 1;
+    repeated sint64 deltas = 2;
+    repeated int32 levels = 3;
+}

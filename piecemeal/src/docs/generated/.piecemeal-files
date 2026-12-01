@@ -1,0 +1,5 @@
+# The files generated here by piecemeal-build, which deletes them once they're no longer generated.
+blog.rs
+legacy.rs
+mod.rs
+tutorial.rs

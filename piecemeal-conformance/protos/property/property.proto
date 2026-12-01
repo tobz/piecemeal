@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+// Messages for the property-based differential tests (`src/tests/property.rs`), which generate arbitrary values for
+// them, encode those values with both `piecemeal` and `prost`, and compare the results.
+package property;
+
+enum Color {
+    COLOR_UNSPECIFIED = 0;
+    RED = 1;
+    GREEN = 2;
+    BLUE = 300;
+    NEGATIVE = -5;
+}
+
+message Scalars {
+    int32 int32_field = 1;
+    int64 int64_field = 2;
+    uint32 uint32_field = 3;
+    uint64 uint64_field = 4;
+    sint32 sint32_field = 5;
+    sint64 sint64_field = 6;
+    bool bool_field = 7;
+    fixed32 fixed32_field = 8;
+    fixed64 fixed64_field = 9;
+    sfixed32 sfixed32_field = 10;
+    sfixed64 sfixed64_field = 11;
+    float float_field = 12;
+    double double_field = 13;
+    string string_field = 14;
+    bytes bytes_field = 15;
+    Color enum_field = 16;
+}
+
+message Repeated {
+    // Packed (the proto3 default for scalar numeric types).
+    repeated int32 int32_packed = 1;
+    repeated int64 int64_packed = 2;
+    repeated uint32 uint32_packed = 3;
+    repeated uint64 uint64_packed = 4;
+    repeated sint32 sint32_packed = 5;
+    repeated sint64 sint64_packed = 6;
+    repeated bool bool_packed = 7;
+    repeated fixed32 fixed32_packed = 8;
+    repeated fixed64 fixed64_packed = 9;
+    repeated sfixed32 sfixed32_packed = 10;
+    repeated sfixed64 sfixed64_packed = 11;
+    repeated float float_packed = 12;
+    repeated double double_packed = 13;
+    repeated Color enum_packed = 14;
+
+    // Unpacked.
+    repeated int32 int32_unpacked = 15 [packed = false];
+    repeated sint64 sint64_unpacked = 16 [packed = false];
+    repeated fixed32 fixed32_unpacked = 17 [packed = false];
+    repeated double double_unpacked = 18 [packed = false];
+    repeated bool bool_unpacked = 19 [packed = false];
+    repeated Color enum_unpacked = 20 [packed = false];
+
+    // Never packed.
+    repeated string string_values = 21;
+    repeated bytes bytes_values = 22;
+}
+
+message Maps {
+    map<int32, string> int32_string = 1;
+    map<int64, sint64> int64_sint64 = 2;
+    map<uint32, double> uint32_double = 3;
+    map<uint64, float> uint64_float = 4;
+    map<sint32, bytes> sint32_bytes = 5;
+    map<sint64, Color> sint64_enum = 6;
+    map<fixed32, bool> fixed32_bool = 7;
+    map<fixed64, uint64> fixed64_uint64 = 8;
+    map<sfixed32, int32> sfixed32_int32 = 9;
+    map<sfixed64, fixed32> sfixed64_fixed32 = 10;
+    map<bool, sfixed64> bool_sfixed64 = 11;
+    map<string, uint32> string_uint32 = 12;
+}
+
+// A recursive message tying everything together: nested and repeated messages, message-valued maps, and a oneof.
+message Node {
+    Scalars scalars = 1;
+    Repeated repeated = 2;
+    Maps maps = 3;
+    Node child = 4;
+    repeated Node children = 5;
+    map<string, Node> named = 6;
+    oneof choice {
+        int32 number = 7;
+        string text = 8;
+        Color color = 9;
+        bytes data = 10;
+        double ratio = 11;
+        Node node = 12;
+    }
+    // A field after the oneof, to check that fields are written in field-number order around it.
+    sint32 trailer = 13;
+}

@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package invalid.nested_duplicate_field_number;
+
+// Error: Two fields of a nested message have the same field number
+message Outer {
+    message Inner {
+        int32 first = 1;
+        string second = 1;
+    }
+
+    Inner inner = 1;
+}

@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+enum Reserved {
+  ZERO = 0;
+  RETIRED = 1;
+  reserved 'RETIRED';
+}

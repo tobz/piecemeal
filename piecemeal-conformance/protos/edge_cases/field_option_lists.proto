@@ -1,0 +1,23 @@
+syntax = "proto2";
+
+package edge_cases.field_option_lists;
+
+enum Mode {
+    MODE_A = 0 [deprecated = true];
+    MODE_B = 1;
+}
+
+// Comma-separated field option lists, where `packed` is not the only (or first) option.
+message OptionLists {
+    // Explicitly unpacked, with `packed` last.
+    repeated int32 a = 1 [deprecated = true, packed = false];
+    // Explicitly packed, with `packed` first.
+    repeated int32 b = 2 [packed = true, deprecated = true];
+    // String option values containing `]` and `,`.
+    repeated sint32 c = 3 [json_name = "c],x", packed = true];
+    // No `packed` option: proto2 default (unpacked).
+    repeated int32 d = 4 [deprecated = true, json_name = "dd"];
+    // Default value inside a list, containing list delimiters.
+    optional string e = 5 [deprecated = true, default = "x, y]"];
+    repeated Mode f = 6 [deprecated = true, packed = true];
+}

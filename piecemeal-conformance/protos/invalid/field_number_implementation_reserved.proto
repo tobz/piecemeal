@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+package invalid.field_number_implementation_reserved;
+
+// Error: Field numbers 19000 through 19999 are reserved for the Protocol Buffers implementation
+message Container {
+    int32 reserved_by_implementation = 19000;
+}

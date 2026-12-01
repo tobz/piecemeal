@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+// A package made of Rust keywords, including those that can't be raw identifiers. Module names never use raw
+// identifiers (they are also file and directory names), so each segment gets a trailing underscore: this package is
+// generated as the module `edge_cases::async_::type_::self_::gen_::try_::match_::crate_::super_`.
+package edge_cases.async.type.self.gen.try.match.crate.super;
+
+// Messages, enums, fields and oneofs named like Rust keywords are escaped as raw identifiers (e.g. `r#type`), except for
+// `self`, `Self`, `super`, and `crate`, which can't be raw identifiers and get a trailing underscore instead.
+// (prost doesn't escape `gen`, which is reserved in the 2024 edition, so it is only used where prost doesn't generate an
+// identifier from it.)
+
+message async {
+    int32 type = 1;
+}
+
+message type {
+    async async = 1;
+    // A repeated message field gets an `add_new` method, which doesn't collide with the builder's `new`.
+    repeated async new = 2;
+    // Fields named like the methods every builder defines or reserves get a trailing underscore.
+    int32 finish = 3;
+    int32 reset = 4;
+    int32 from_writer = 5;
+    int32 into_writer = 6;
+    int32 finish_length_delimited = 7;
+    while while = 8;
+}
+
+message self {
+    int32 self = 1;
+    int32 super = 2;
+    int32 crate = 3;
+    int32 try = 4;
+}
+
+message match {
+    self self = 1;
+    repeated type types = 2;
+}
+
+// A message named `crate` can't have nested types: its submodule (`crate_`) would have the same name as the message
+// itself.
+message crate {
+    match value = 1;
+    oneof try {
+        int32 dyn = 2;
+        match loop = 3;
+    }
+}
+
+// Nested types of a message with a (raw) keyword name live in a submodule with a trailing underscore (`r#dyn`'s nested
+// types are in `dyn_`).
+message dyn {
+    message impl {
+        int32 value = 1;
+    }
+    enum mut {
+        MUT_ZERO = 0;
+        MUT_ONE = 1;
+    }
+
+    impl value = 1;
+    mut mode = 2;
+}
+
+message super {
+    crate crate = 1;
+    repeated while whiles = 2;
+    dyn dyn = 3;
+}
+
+message gen {
+    int32 value = 1;
+}
+
+// Named like primitive types used by generated code.
+message i32 {
+    int32 i32 = 1;
+}
+
+enum while {
+    fn = 0;
+    loop = 1;
+    Self = 2;
+    unsafe = 3;
+}

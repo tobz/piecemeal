@@ -1,0 +1,15 @@
+// A file with only a service (whose request and response types are defined elsewhere), imports, and options. No code
+// is generated for it.
+syntax = "proto3";
+
+package parser.service_only;
+
+import "parser/features.proto";
+
+option optimize_for = SPEED;
+
+service OnlyService {
+  rpc Call (parser.features.AllFeatures) returns (stream .parser.features.streamed) {
+    option deprecated = true;
+  }
+}

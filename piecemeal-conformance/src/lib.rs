@@ -13,6 +13,10 @@
 #![allow(unused_imports)]
 
 /// `piecemeal`-generated builders for encoding protobuf messages.
+///
+/// Generated code must compile without warnings (e.g. `non_snake_case` or `non_camel_case_types` for names taken from
+/// `.proto` files), so warnings are denied here, overriding the crate-level `allow`s above.
+#[deny(warnings)]
 pub mod protos {
     include!(concat!(env!("OUT_DIR"), "/protos/piecemeal/mod.rs"));
 }
@@ -33,6 +37,24 @@ pub mod prost_protos {
             include!(concat!(
                 env!("OUT_DIR"),
                 "/protos/prost/enums.basic_enum.rs"
+            ));
+        }
+        pub mod repeated_enum {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/enums.repeated_enum.rs"
+            ));
+        }
+        pub mod repeated_enum_proto2 {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/enums.repeated_enum_proto2.rs"
+            ));
+        }
+        pub mod enum_alias {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/enums.enum_alias.rs"
             ));
         }
     }
@@ -57,10 +79,34 @@ pub mod prost_protos {
         }
     }
     pub mod oneofs {
+        pub mod keyword_messages {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/oneofs.keyword_messages.rs"
+            ));
+        }
+        pub mod child_package {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/oneofs.child_package.rs"
+            ));
+            pub mod other_package {
+                include!(concat!(
+                    env!("OUT_DIR"),
+                    "/protos/prost/oneofs.child_package.other.rs"
+                ));
+            }
+        }
         pub mod basic_oneof {
             include!(concat!(
                 env!("OUT_DIR"),
                 "/protos/prost/oneofs.basic_oneof.rs"
+            ));
+        }
+        pub mod same_name_oneofs {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/oneofs.same_name_oneofs.rs"
             ));
         }
     }
@@ -91,6 +137,9 @@ pub mod prost_protos {
                 "/protos/prost/maps.map_more_types.rs"
             ));
         }
+        pub mod map_enum {
+            include!(concat!(env!("OUT_DIR"), "/protos/prost/maps.map_enum.rs"));
+        }
     }
     pub mod imports {
         pub mod base_types {
@@ -107,6 +156,24 @@ pub mod prost_protos {
         }
     }
     pub mod edge_cases {
+        pub mod value_conversions {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/edge_cases.value_conversions.rs"
+            ));
+        }
+        pub mod runtime_name_collisions {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/edge_cases.runtime_name_collisions.rs"
+            ));
+        }
+        pub mod reserved_snake_case_name {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/edge_cases.reserved_snake_case_name.rs"
+            ));
+        }
         pub mod reserved_keywords {
             include!(concat!(
                 env!("OUT_DIR"),
@@ -117,6 +184,94 @@ pub mod prost_protos {
             include!(concat!(
                 env!("OUT_DIR"),
                 "/protos/prost/edge_cases.proto2_defaults.rs"
+            ));
+        }
+        pub mod field_option_lists {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/edge_cases.field_option_lists.rs"
+            ));
+        }
+        pub mod doc_comments {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/edge_cases.doc_comments.rs"
+            ));
+        }
+        pub mod upper_case {
+            pub mod mixed_case_pkg {
+                include!(concat!(
+                    env!("OUT_DIR"),
+                    "/protos/prost/edge_cases.upper_case.mixed_case_pkg.rs"
+                ));
+            }
+        }
+        /// The package `edge_cases.async.type.self.gen.try.match.crate.super`.
+        pub mod keyword_package {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/edge_cases.r#async.r#type.self_.r#gen.r#try.r#match.crate_.super_.rs"
+            ));
+        }
+        pub mod field_option_lists_proto3 {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/edge_cases.field_option_lists_proto3.rs"
+            ));
+        }
+    }
+    pub mod edge_values {
+        include!(concat!(env!("OUT_DIR"), "/protos/prost/edge_values.rs"));
+    }
+    pub mod edge_values_proto2 {
+        include!(concat!(
+            env!("OUT_DIR"),
+            "/protos/prost/edge_values_proto2.rs"
+        ));
+    }
+    pub mod property {
+        include!(concat!(env!("OUT_DIR"), "/protos/prost/property.rs"));
+    }
+    pub mod property_proto2 {
+        include!(concat!(env!("OUT_DIR"), "/protos/prost/property_proto2.rs"));
+    }
+    pub mod packing {
+        pub mod mixed_syntax {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/packing.mixed_syntax.rs"
+            ));
+        }
+        pub mod map_value_nested {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/packing.map_value_nested.rs"
+            ));
+        }
+    }
+    pub mod parser {
+        pub mod features {
+            include!(concat!(env!("OUT_DIR"), "/protos/prost/parser.features.rs"));
+        }
+        pub mod deps {
+            include!(concat!(env!("OUT_DIR"), "/protos/prost/parser.deps.rs"));
+        }
+        pub mod weak_deps {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/parser.weak_deps.rs"
+            ));
+        }
+        pub mod uses_public {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/parser.uses_public.rs"
+            ));
+        }
+        pub mod proto2_features {
+            include!(concat!(
+                env!("OUT_DIR"),
+                "/protos/prost/parser.proto2_features.rs"
             ));
         }
     }

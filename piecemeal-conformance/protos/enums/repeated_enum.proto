@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package enums.repeated_enum;
+
+enum Color {
+    COLOR_UNSPECIFIED = 0;
+    RED = 1;
+    GREEN = 2;
+    BLUE = 300;
+    NEGATIVE = -1;
+}
+
+message RepeatedEnums {
+    // Packed by default in proto3.
+    repeated Color packed_colors = 1;
+    repeated Color unpacked_colors = 2 [packed = false];
+    Color single_color = 3;
+    oneof choice {
+        Color choice_color = 4;
+        string choice_name = 5;
+    }
+}
+
+message NestedEnumHolder {
+    enum Shape {
+        SHAPE_UNSPECIFIED = 0;
+        CIRCLE = 1;
+        SQUARE = 2;
+    }
+
+    repeated Shape shapes = 1;
+    Shape single_shape = 2;
+}

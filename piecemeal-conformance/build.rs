@@ -49,6 +49,8 @@ fn get_include_paths(proto_path: &Path) -> Vec<&'static str> {
 }
 
 fn main() {
+    // Build scripts should only print instructions for Cargo. piecemeal-build reports the `.proto` files it reads, but
+    // the whole directory is watched too, so that new files are picked up.
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=protos");
 
@@ -56,30 +58,25 @@ fn main() {
     let piecemeal_out = out_dir.join("protos").join("piecemeal");
     let prost_out = out_dir.join("protos").join("prost");
 
-    // Discover valid `.proto` files under `protos/` (excluding `protos/invalid/`).
+    // Discover valid `.proto` files under `protos/`, excluding `protos/invalid/` (which protoc rejects) and
+    // `protos/unsupported/` (which protoc accepts, but use features that piecemeal doesn't support). Both are tested in
+    // `tests::invalid_protos`.
     let valid_protos: Vec<PathBuf> = discover_protos("./protos")
         .into_iter()
-        .filter(|p| !p.starts_with("./protos/invalid"))
+        .filter(|p| !p.starts_with("./protos/invalid") && !p.starts_with("./protos/unsupported"))
         .collect();
 
     if valid_protos.is_empty() {
         panic!("No .proto files found in protos/ directory");
     }
 
-    println!(
-        "Found {} valid proto files for conformance testing",
-        valid_protos.len()
-    );
-
     // Validate all valid protos with protoc to ensure they're actually valid
-    println!("Validating protos with protoc...");
     for proto_path in &valid_protos {
         let include_paths = get_include_paths(proto_path);
         if let Err(err) = validate_with_protoc(proto_path, &include_paths) {
             panic!("protoc rejected proto {}: {}", proto_path.display(), err);
         }
     }
-    println!("All protos passed protoc validation");
 
     // Generate the builder code for all valid `.proto` files.
     let proto_paths: Vec<&str> = valid_protos
@@ -96,8 +93,6 @@ fn main() {
             panic!("Failed to compile piecemeal code: {}", e);
         });
 
-    println!("Successfully generated piecemeal code for all proto files");
-
     // Generate owned structs for the discovered `.proto` files via `prost`.
     //
     // We use these for doing roundtripping during conformance tests.
@@ -113,6 +108,14 @@ fn main() {
     if !other_protos.is_empty() {
         prost_build::Config::new()
             .out_dir(&prost_out)
+            // Ordered maps, so that `prost` encodes map entries in a deterministic order (sorted by key) that
+            // `piecemeal`'s output can be compared to byte-for-byte in `tests::edge_values` and `tests::property`.
+            .btree_map([
+                ".edge_values",
+                ".edge_values_proto2",
+                ".property",
+                ".property_proto2",
+            ])
             .compile_protos(&other_protos, &["./protos"])
             .unwrap_or_else(|e| {
                 panic!("Failed to generate prost code for main protos: {}", e);
@@ -130,6 +133,4 @@ fn main() {
                 panic!("Failed to generate prost code for import protos: {}", e);
             });
     }
-
-    println!("Successfully generated prost code for all proto files");
 }

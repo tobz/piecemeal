@@ -1,183 +1,73 @@
-//! Traits and helpers for writing encoded Protocol Buffers messages and their fields.
+//! The output sink trait for finished messages.
 
 use std::io;
 
-/// A Protocol Buffers-specific writer.
-///
-/// Provides methods for writing various types of fields and values, as well as for writing entire messages.
-pub trait Writer {
-    /// Write a u8
-    fn pb_write_u8(&mut self, x: u8) -> io::Result<()>;
+pub(crate) mod sealed {
+    use std::io;
 
-    /// Write a u32
-    fn pb_write_u32(&mut self, x: u32) -> io::Result<()>;
-
-    /// Write a i32
-    fn pb_write_i32(&mut self, x: i32) -> io::Result<()>;
-
-    /// Write a f32
-    fn pb_write_f32(&mut self, x: f32) -> io::Result<()>;
-
-    /// Write a u64
-    fn pb_write_u64(&mut self, x: u64) -> io::Result<()>;
-
-    /// Write a i64
-    fn pb_write_i64(&mut self, x: i64) -> io::Result<()>;
-
-    /// Write a f64
-    fn pb_write_f64(&mut self, x: f64) -> io::Result<()>;
-
-    /// Write all bytes in buf
-    fn pb_write_all(&mut self, buf: &[u8]) -> io::Result<()>;
-
-    /// Writes a `varint` (compacted `u64`)
-    fn write_varint(&mut self, mut v: u64) -> io::Result<()> {
-        while v > 0x7F {
-            self.pb_write_u8(((v as u8) & 0x7F) | 0x80)?;
-            v >>= 7;
-        }
-        self.pb_write_u8(v as u8)?;
-        Ok(())
-    }
-
-    /// Writes a tag, which represents both the field number and the wire type
-    fn write_tag(&mut self, tag: u32) -> io::Result<()> {
-        self.write_varint(tag as u64)
-    }
-
-    /// Writes a `int32` which is internally coded as a `varint`
-    fn write_int32(&mut self, v: i32) -> io::Result<()> {
-        self.write_varint(v as u64)
-    }
-
-    /// Writes a `int64` which is internally coded as a `varint`
-    fn write_int64(&mut self, v: i64) -> io::Result<()> {
-        self.write_varint(v as u64)
-    }
-
-    /// Writes a `uint32` which is internally coded as a `varint`
-    fn write_uint32(&mut self, v: u32) -> io::Result<()> {
-        self.write_varint(v as u64)
-    }
-
-    /// Writes a `uint64` which is internally coded as a `varint`
-    fn write_uint64(&mut self, v: u64) -> io::Result<()> {
-        self.write_varint(v)
-    }
-
-    /// Writes a `sint32` which is internally coded as a `varint`
-    fn write_sint32(&mut self, v: i32) -> io::Result<()> {
-        self.write_varint(((v << 1) ^ (v >> 31)) as u32 as u64)
-    }
-
-    /// Writes a `sint64` which is internally coded as a `varint`
-    fn write_sint64(&mut self, v: i64) -> io::Result<()> {
-        self.write_varint(((v << 1) ^ (v >> 63)) as u64)
-    }
-
-    /// Writes a `fixed64` which is little endian coded `u64`
-    fn write_fixed64(&mut self, v: u64) -> io::Result<()> {
-        self.pb_write_u64(v)?;
-        Ok(())
-    }
-
-    /// Writes a `fixed32` which is little endian coded `u32`
-    fn write_fixed32(&mut self, v: u32) -> io::Result<()> {
-        self.pb_write_u32(v)?;
-        Ok(())
-    }
-
-    /// Writes a `sfixed64` which is little endian coded `i64`
-    fn write_sfixed64(&mut self, v: i64) -> io::Result<()> {
-        self.pb_write_i64(v)?;
-        Ok(())
-    }
-
-    /// Writes a `sfixed32` which is little endian coded `i32`
-    fn write_sfixed32(&mut self, v: i32) -> io::Result<()> {
-        self.pb_write_i32(v)?;
-        Ok(())
-    }
-
-    /// Writes a `float`
-    fn write_float(&mut self, v: f32) -> io::Result<()> {
-        self.pb_write_f32(v)?;
-        Ok(())
-    }
-
-    /// Writes a `double`
-    fn write_double(&mut self, v: f64) -> io::Result<()> {
-        self.pb_write_f64(v)?;
-        Ok(())
-    }
-
-    /// Writes a `bool` 1 = true, 0 = false
-    fn write_bool(&mut self, v: bool) -> io::Result<()> {
-        self.pb_write_u8(u8::from(v))?;
-        Ok(())
-    }
-
-    /// Writes an `enum` converting it to a `i32` first
-    fn write_enum(&mut self, v: i32) -> io::Result<()> {
-        self.write_int32(v)
-    }
-
-    /// Writes `bytes`: length first then the chunk of data
-    fn write_bytes(&mut self, bytes: &[u8]) -> io::Result<()> {
-        self.write_varint(bytes.len() as u64)?;
-        self.pb_write_all(bytes)?;
-        Ok(())
-    }
-
-    /// Writes `string`: length first then the chunk of data
-    fn write_string(&mut self, s: &str) -> io::Result<()> {
-        self.write_bytes(s.as_bytes())
-    }
-
-    /// Writes another item prefixed with tag
-    fn write_with_tag<F>(&mut self, tag: u32, mut write: F) -> io::Result<()>
-    where
-        F: FnMut(&mut Self) -> io::Result<()>,
-        Self: Sized,
-    {
-        self.write_tag(tag)?;
-        write(self)
+    /// Prevents [`Writer`](super::Writer) from being implemented outside of this crate.
+    pub trait Sealed {
+        /// Writes all of `buf` to the sink.
+        fn write_raw(&mut self, buf: &[u8]) -> io::Result<()>;
     }
 }
 
-impl<W> Writer for W
-where
-    W: io::Write,
-{
-    fn pb_write_u8(&mut self, x: u8) -> io::Result<()> {
-        self.write_all(&[x])
-    }
+/// An output sink that finished messages can be written to.
+///
+/// This is the bound on the `output` parameter of the generated `XBuilder::finish` and
+/// `XBuilder::finish_length_delimited` methods. It is implemented for every type that implements [`std::io::Write`],
+/// such as `Vec<u8>`, [`File`](std::fs::File), [`TcpStream`](std::net::TcpStream), or
+/// [`BufWriter`](std::io::BufWriter), as well as `&mut W` and `Box<dyn Write>`.
+///
+/// # Sealed
+///
+/// This trait is sealed: it cannot be implemented outside of `piecemeal`, and it exposes no methods of its own. To
+/// write messages to a custom destination, implement [`std::io::Write`] for it instead. Sealing it allows `piecemeal`
+/// to change how values are encoded, or to add support for other kinds of sinks, without a breaking release.
+///
+/// ```
+/// use std::io;
+///
+/// /// A sink that only counts bytes.
+/// struct CountingSink(usize);
+///
+/// impl io::Write for CountingSink {
+///     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+///         self.0 += buf.len();
+///         Ok(buf.len())
+///     }
+///
+///     fn flush(&mut self) -> io::Result<()> {
+///         Ok(())
+///     }
+/// }
+///
+/// fn assert_writer<W: piecemeal::Writer>() {}
+/// assert_writer::<CountingSink>();
+/// assert_writer::<&mut dyn io::Write>();
+/// ```
+///
+/// Implementing `Writer` directly is not possible:
+///
+/// ```compile_fail
+/// struct MySink;
+///
+/// impl piecemeal::Writer for MySink {}
+/// ```
+///
+/// # Performance
+///
+/// Each encoded value is written with a single [`write_all`](std::io::Write::write_all) call, and a finished message
+/// is written as one call per embedded-message length prefix plus one per contiguous run of bytes between them. When
+/// writing directly to an unbuffered sink, such as a `File` or `TcpStream`, wrap it in a
+/// [`BufWriter`](std::io::BufWriter) to avoid making a system call for each of those writes.
+pub trait Writer: sealed::Sealed {}
 
-    fn pb_write_u32(&mut self, x: u32) -> io::Result<()> {
-        self.write_all(&x.to_le_bytes())
-    }
-
-    fn pb_write_i32(&mut self, x: i32) -> io::Result<()> {
-        self.write_all(&x.to_le_bytes())
-    }
-
-    fn pb_write_f32(&mut self, x: f32) -> io::Result<()> {
-        self.write_all(&x.to_le_bytes())
-    }
-
-    fn pb_write_u64(&mut self, x: u64) -> io::Result<()> {
-        self.write_all(&x.to_le_bytes())
-    }
-
-    fn pb_write_i64(&mut self, x: i64) -> io::Result<()> {
-        self.write_all(&x.to_le_bytes())
-    }
-
-    fn pb_write_f64(&mut self, x: f64) -> io::Result<()> {
-        self.write_all(&x.to_le_bytes())
-    }
-
-    fn pb_write_all(&mut self, buf: &[u8]) -> io::Result<()> {
+impl<W: io::Write + ?Sized> sealed::Sealed for W {
+    #[inline(always)]
+    fn write_raw(&mut self, buf: &[u8]) -> io::Result<()> {
         self.write_all(buf)
     }
 }
+
+impl<W: io::Write + ?Sized> Writer for W {}

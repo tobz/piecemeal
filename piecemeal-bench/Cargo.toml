@@ -1,0 +1,26 @@
+[package]
+name = "piecemeal-bench"
+version = "0.1.0"
+description = "Benchmarks comparing piecemeal against prost on realistic messages"
+edition = { workspace = true }
+license = { workspace = true }
+publish = false
+
+[dependencies]
+piecemeal = { workspace = true }
+prost = "0.14"
+
+[build-dependencies]
+piecemeal-build = { workspace = true }
+prost-build = "0.14"
+
+[dev-dependencies]
+criterion = { version = "0.8", features = ["html_reports"] }
+
+[[bench]]
+name = "compare"
+harness = false
+
+[package.metadata.release]
+# Not published: `cargo release` leaves this crate alone.
+release = false

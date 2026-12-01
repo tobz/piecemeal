@@ -1,0 +1,15 @@
+syntax = "proto2";
+package legacy;
+
+// A user account, demonstrating proto2 field labels.
+message Account {
+    required string username = 1;
+    optional int32 age = 2;
+    optional string locale = 3 [default = "en"];
+
+    // Unpacked, as proto2 repeated fields are by default.
+    repeated int32 scores = 4;
+
+    // Packed, as requested by the option.
+    repeated int32 packed_scores = 5 [packed = true];
+}

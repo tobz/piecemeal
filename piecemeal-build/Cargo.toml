@@ -1,19 +1,33 @@
 [package]
 name = "piecemeal-build"
-version = "0.1.0"
+description = "Code generator for piecemeal: turns .proto files into incremental Protocol Buffers message builders, for use from build.rs."
+version = { workspace = true }
 authors = { workspace = true }
 edition = { workspace = true }
+rust-version = { workspace = true }
 license = { workspace = true }
 repository = { workspace = true }
+homepage = { workspace = true }
+documentation = "https://docs.rs/piecemeal-build"
+readme = "README.md"
+keywords = { workspace = true }
+categories = ["encoding", "development-tools::build-utils"]
+# `generate_docs` regenerates the tutorial code checked into the `piecemeal` crate; it's only useful in this repository.
+exclude = ["examples/"]
 
 [dependencies]
-piecemeal = { path = "../piecemeal" }
+# Not used by the code generator itself, but generated code is only compatible with the matching `piecemeal` runtime.
+# Depending on it with an exact version requirement makes Cargo reject builds that mix versions (as both crates must
+# resolve to the same semver-compatible `piecemeal` release), on top of the compile-time guard in generated code.
+piecemeal = { workspace = true }
 nom = { workspace = true }
-tracing = { workspace = true }
 
 [dev-dependencies]
-walkdir = { version = "2", default-features = false }
 tempfile = "3"
+
+[features]
+# Exposes the hidden `__fuzz` module used by the fuzz targets in `fuzz/`. Not part of the public API.
+__fuzz = []
 
 [[test]]
 name = "cargo_output_dir_with_out_dir_set"
@@ -26,3 +40,7 @@ name = "cargo_output_dir_with_absolute_path"
 
 [[test]]
 name = "cargo_output_dir_overwrites"
+
+[package.metadata.cargo-machete]
+# See the comment on the `piecemeal` dependency.
+ignored = ["piecemeal"]

@@ -1,0 +1,13 @@
+// Groups are also allowed in oneofs in proto2, and are not supported there either.
+syntax = "proto2";
+
+package unsupported.oneof_group_field;
+
+message WithOneofGroup {
+  oneof choice {
+    string name = 1;
+    group Details = 2 {
+      optional int32 size = 3;
+    }
+  }
+}

@@ -1,0 +1,28 @@
+// proto2-only parts of the grammar: extension ranges (including `to max`), `extend` blocks for user messages (at the
+// top level and in a message), and string defaults with single quotes, escapes, and concatenation.
+syntax = "proto2";
+
+package parser.proto2_features;
+
+message Extendable {
+  optional string name = 1 [default = 'it\'s' " \"quoted\" \x41\101é"];
+  optional int32 count = 2 [default = -0x10];
+  extensions 100 to 199, 500;
+  extensions 1000 to max;
+  reserved 'gone';
+  reserved 50 to 60, 70;
+}
+
+extend Extendable {
+  optional int32 extra = 100;
+  repeated string extras = 101;
+}
+
+message Holder {
+  extend Extendable {
+    optional Holder holder = 500;
+  }
+
+  optional Extendable value = 1;
+  required int32 id = 2;
+}
