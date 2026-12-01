@@ -69,12 +69,12 @@ depends = ["fmt:check", "lint", "test", "test:doc", "codegen:check"]
 
 [tasks.codegen]
 description = "Regenerate the checked-in example code used by the `piecemeal::docs` tutorial"
-run = "cargo run --package piecemeal-build --example generate_docs"
+run = "cargo run --package piecemeal-conformance --example generate_docs"
 
 [tasks."codegen:check"]
 description = "Check that the checked-in generated code is up to date"
 run = """
-cargo run --package piecemeal-build --example generate_docs
+cargo run --package piecemeal-conformance --example generate_docs
 git diff --exit-code piecemeal/src/docs/generated/
 if [ -n "$(git status --porcelain --untracked-files=all piecemeal/src/docs/generated/)" ]; then
   echo "error: untracked or modified files in piecemeal/src/docs/generated/:" >&2

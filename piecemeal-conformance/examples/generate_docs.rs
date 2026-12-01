@@ -1,6 +1,7 @@
 //! Generate documentation example code.
 //!
-//! Run with: cargo run --package piecemeal-build --example generate_docs
+//! Run with `mise run codegen`, or `cargo run --package piecemeal-conformance --example generate_docs` from the
+//! repository root.
 
 fn main() {
     let output_dir = std::path::Path::new("piecemeal/src/docs/generated");
@@ -17,6 +18,8 @@ fn main() {
         .output_dir(output_dir)
         .include_paths(&["piecemeal/protos/docs"])
         .crate_path("crate")
+        // `cargo run` sets `OUT_DIR` for crates with a build script, but this isn't one.
+        .emit_rerun_if_changed(false)
         .compile()
         .expect("failed to compile proto files");
 

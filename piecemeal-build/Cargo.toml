@@ -11,8 +11,6 @@ documentation = "https://docs.rs/piecemeal-build"
 readme = "README.md"
 keywords = { workspace = true }
 categories = ["encoding", "development-tools::build-utils"]
-# `generate_docs` regenerates the tutorial code checked into the `piecemeal` crate; it's only useful in this repository.
-exclude = ["examples/"]
 
 [dependencies]
 # Not used by the code generator itself, but generated code is only compatible with the matching `piecemeal` runtime.

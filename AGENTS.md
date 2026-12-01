@@ -28,7 +28,7 @@ closure wrote is rolled back.
 |------|-----------|---------|
 | `piecemeal/` | yes | Runtime library used by generated code, plus the `docs` tutorial module |
 | `piecemeal-build/` | yes | `.proto` parser and code generator, used from `build.rs` |
-| `piecemeal-conformance/` | no | Tests: encodes with `piecemeal`, decodes and compares with `prost`. Covers conformance, byte-exact edge values, proptest differential tests, invalid-proto errors, strict-lint compile checks, and the README sync check |
+| `piecemeal-conformance/` | no | Tests: encodes with `piecemeal`, decodes and compares with `prost`. Covers conformance, byte-exact edge values, proptest differential tests, invalid-proto errors, strict-lint compile checks, and the README sync check. Also hosts `examples/generate_docs.rs`, which `mise run codegen` uses to regenerate the tutorial's generated code |
 | `piecemeal-bench/` | no | Criterion benchmarks, `piecemeal` vs `prost`, on realistic workloads (see its README) |
 | `examples/` | no | A complete example project: metrics encoded from app data, a single payload, and a length-delimited file stream |
 | `fuzz/` | no | `cargo-fuzz` targets `parse` and `codegen`. A **separate workspace** (excluded from the root), which needs nightly |
@@ -75,7 +75,6 @@ Unpublished crates have `publish = false` and `[package.metadata.release] releas
   names reserved by the builder API).
 - `errors.rs`: the structured `Error` type (with file, line, and column for parse errors).
 - `__fuzz.rs`: entry points for `fuzz/` (behind the internal `__fuzz` feature).
-- `examples/generate_docs.rs`: regenerates `piecemeal/src/docs/generated/` (excluded from the published crate).
 - `tests/cargo_output_dir_*.rs`: integration tests for how the output directory is resolved and overwritten.
 
 ## Protobuf feature support
@@ -151,7 +150,7 @@ touched docs, dependencies, or anything used by the published crates.
 - **Codegen changes:** after changing `piecemeal-build` output, or anything in `piecemeal/protos/docs/`, run
   `mise run codegen` and commit the regenerated `piecemeal/src/docs/generated/`. The output must be stable (running it
   twice changes nothing), and CI runs `codegen:check`. New `.proto` files for the tutorial must also be added to
-  `piecemeal-build/examples/generate_docs.rs` and re-exported from `piecemeal/src/docs/mod.rs`.
+  `piecemeal-conformance/examples/generate_docs.rs` and re-exported from `piecemeal/src/docs/mod.rs`.
 - **New features and bug fixes:** add a `.proto` under `piecemeal-conformance/protos/<area>/` (it is picked up by the
   conformance `build.rs`, validated with `protoc`, and compiled with both `piecemeal-build` and `prost-build`), plus a
   test in `piecemeal-conformance/src/tests/` that encodes with `piecemeal` and decodes with `prost`. Protos that should
