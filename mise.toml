@@ -183,6 +183,7 @@ arg "[level]" help="Version bump: major, minor, patch, or an explicit version. O
 flag "--execute" help="Actually perform the release (bump, changelog, commit, tag, publish, push)"
 '''
 run = '''
+#!/usr/bin/env bash
 set -euo pipefail
 mise run check
 mise run publish:dry-run
